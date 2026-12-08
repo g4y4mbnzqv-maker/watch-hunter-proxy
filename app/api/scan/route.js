@@ -1,4 +1,4 @@
-import { searchListings, getComparables, EbayError } from "@/lib/ebay";
+import { searchListings, searchEurope, getComparables, EbayError } from "@/lib/ebay";
 import { recordScanQuietly } from "@/lib/harvest";
 import { isGem } from "@/lib/gems";
 import { withAuctionResults } from "@/lib/priceIndex";
@@ -49,7 +49,11 @@ export async function GET(req) {
       return Response.json({ brand, count: results.length, stats, limitReached: false, results });
     }
 
-    const { items: listings, stats } = await searchListings(brand, { includeJunk, types });
+    // Sellers in Germany, France and Ireland, costed for delivery to the UK
+    const europe = searchParams.get("region") === "europe";
+    const { items: listings, stats } = europe
+      ? await searchEurope(brand, { includeJunk, types })
+      : await searchListings(brand, { includeJunk, types });
     let limitReached = false;
     const comps = await getComparables(brand, listings, {
       onLimit: () => {
@@ -66,8 +70,9 @@ export async function GET(req) {
       }))
     );
 
-    // Adds this scan's prices to the price index, when there is a database
-    await recordScanQuietly(results, { brand });
+    // Adds this scan's prices to the price index, when there is a database.
+    // European prices with import costs added aren't UK prices, so stay out.
+    if (!europe) await recordScanQuietly(results, { brand });
 
     return Response.json({
       brand,

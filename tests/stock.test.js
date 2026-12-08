@@ -40,3 +40,31 @@ describe("watchlist refresh", async () => {
     expect(longFinished({ listingType: "BUY_IT_NOW", endTime: null }, now)).toBe(false);
   });
 });
+
+describe("market price cuts", () => {
+  const listed = deal({ listedOn: "2026-11-10", listedAt: 299 });
+
+  it("suggests today's median, ending in 9", async () => {
+    const { marketCut } = await import("@/lib/stock");
+    const cut = marketCut(listed, DEFAULT_SETTINGS, 250);
+    expect(cut).toMatchObject({ price: 249, median: 250, alreadyUnder: false });
+  });
+
+  it("says when the listing is already under the market", async () => {
+    const { marketCut } = await import("@/lib/stock");
+    expect(marketCut(listed, DEFAULT_SETTINGS, 320)).toMatchObject({ price: null, alreadyUnder: true });
+  });
+
+  it("never goes below break-even, and flags a thin profit", async () => {
+    const { marketCut } = await import("@/lib/stock");
+    const cut = marketCut(listed, DEFAULT_SETTINGS, 100);
+    expect(cut.price).toBe(breakEven(listed, DEFAULT_SETTINGS));
+    expect(cut).toMatchObject({ atFloor: true, belowTarget: true });
+    expect(marketCut(listed, DEFAULT_SETTINGS, null)).toBeNull();
+  });
+
+  it("counts extra costs in break-even", () => {
+    const serviced = deal({ extraCosts: [{ id: "a", what: "Service", amount: 80 }] });
+    expect(breakEven(serviced, DEFAULT_SETTINGS)).toBeGreaterThan(breakEven(deal({}), DEFAULT_SETTINGS) + 80);
+  });
+});

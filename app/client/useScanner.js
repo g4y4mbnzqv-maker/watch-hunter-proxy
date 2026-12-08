@@ -34,7 +34,7 @@ function recallScan() {
 }
 
 // Brand scans and Top deals: the listings found and the state around them
-export function useScanner({ listingTypes, includeJunk, onLimitHit, onScanned }) {
+export function useScanner({ listingTypes, includeJunk, region = "uk", onLimitHit, onScanned }) {
   const [results, setResults] = useState([]);
   const [scannedBrand, setScannedBrand] = useState(null);
   // What eBay returned for the last single-brand scan, to explain empty ones
@@ -60,6 +60,7 @@ export function useScanner({ listingTypes, includeJunk, onLimitHit, onScanned })
     const params = new URLSearchParams({ brand: query, types: listingTypes.join(",") });
     if (gems) params.set("gems", "1");
     if (includeJunk) params.set("includeJunk", "1");
+    if (region === "europe") params.set("region", "europe");
 
     const res = await fetch(`/api/scan?${params}`);
     const data = await readJson(res);

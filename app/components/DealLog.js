@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState, Stat } from "./Placeholders";
 import { formatGbp } from "./format";
-import { stockReminders } from "@/lib/stock";
+import { marketCut, stockReminders } from "@/lib/stock";
 import { weeklyReview } from "@/lib/review";
 import { draftDescription, draftPrices, draftTitle } from "@/lib/listingDraft";
 import { fetchPrices, titleModelKey } from "../client/priceCheck";
@@ -11,7 +11,7 @@ import { readJson } from "../client/readJson";
 import EbayLister from "./EbayLister";
 import { resalePercentFor } from "@/lib/profit";
 import { REPORTING_AMOUNT, REPORTING_SALES, TRADING_ALLOWANCE, inTaxYear, platformReporting, salesTaxYears, taxYearSummary } from "@/lib/tax";
-import { MIN_SALES_FOR_RATIO, PLATFORMS, pastSales, dealFees, dealProfit, daysToSell, isSold, saleRatio, summarise, toCsv } from "@/lib/dealLog";
+import { COST_KINDS, MIN_SALES_FOR_RATIO, PLATFORMS, pastSales, dealCost, dealFees, extraCosts, dealProfit, daysToSell, isSold, saleRatio, summarise, toCsv } from "@/lib/dealLog";
 
 // Watches you bought and sold: running profit, and what your real sale
 // prices say about the "Expected sale price" setting
@@ -72,13 +72,14 @@ export default function DealLog({ dealBook, settings, onSettingsChange, openId, 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Profit so far" value={formatGbp(summary.profit)} accent={summary.profit > 0} note={`${summary.sold} sold`} />
         <Stat label="Sales" value={formatGbp(summary.revenue)} />
-        <Stat label="In stock" value={summary.inStock} note={summary.inStock ? `${formatGbp(summary.stockCost)} paid` : null} />
+        <Stat label="In stock" value={summary.inStock} note={summary.inStock ? `${formatGbp(summary.stockCost)} spent` : null} />
         <Stat label="Days to sell" value={summary.medianDays ?? "–"} note={summary.medianDays !== null ? "median" : null} />
       </div>
 
       {reminders.length > 0 && (
         <Reminders
           reminders={reminders}
+          settings={settings}
           onOpen={(id) => setOpen(id)}
           onDrop={(id, price) => updateDeal(id, { listedAt: price, listedOn: today() })}
         />
@@ -548,7 +549,7 @@ function StockValue({ deals, settings }) {
 
   const priced = state?.rows?.filter((row) => row.worth !== null) ?? [];
   const worth = priced.reduce((total, row) => total + row.worth, 0);
-  const paid = priced.reduce((total, row) => total + Number(row.deal.boughtFor || 0), 0);
+  const paid = priced.reduce((total, row) => total + dealCost(row.deal), 0);
 
   return (
     <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
@@ -571,7 +572,7 @@ function StockValue({ deals, settings }) {
             {priced.length ? (
               <>
                 Worth about <strong className="tabular-nums text-zinc-50">{formatGbp(worth)}</strong> against{" "}
-                {formatGbp(paid)} paid:{" "}
+                {formatGbp(paid)} spent:{" "}
                 <span className={worth - paid >= 0 ? "text-emerald-300" : "text-rose-300"}>
                   {worth - paid >= 0 ? "+" : ""}
                   {formatGbp(worth - paid)}
@@ -588,7 +589,7 @@ function StockValue({ deals, settings }) {
               <li key={deal.id} className="flex justify-between gap-3">
                 <span className="min-w-0 truncate">{deal.title || "Untitled watch"}</span>
                 <span className="shrink-0 tabular-nums">
-                  {each === null ? "no price" : `${formatGbp(each)} (paid ${formatGbp(Number(deal.boughtFor) || 0)})`}
+                  {each === null ? "no price" : `${formatGbp(each)} (cost ${formatGbp(dealCost(deal))})`}
                 </span>
               </li>
             ))}
@@ -602,49 +603,107 @@ function StockValue({ deals, settings }) {
   );
 }
 
-// Watches that need listing, or a price cut
-function Reminders({ reminders, onOpen, onDrop }) {
+// Watches that need listing, or a price cut. Stale listings can be checked
+// against today's eBay asking prices for a price that matches the market.
+function Reminders({ reminders, settings, onOpen, onDrop }) {
+  const stale = reminders.filter((reminder) => reminder.kind === "stale");
+  // { loading } or { cuts: { [dealId]: marketCut result or null } } or { error }
+  const [market, setMarket] = useState(null);
+
+  async function checkMarket() {
+    setMarket({ loading: true });
+    try {
+      const prices = await fetchPrices(stale.map(({ deal }) => deal.title || ""));
+      setMarket({
+        cuts: Object.fromEntries(stale.map(({ deal }, index) => [deal.id, marketCut(deal, settings, prices[index]?.median)])),
+      });
+    } catch (err) {
+      setMarket({ error: err.message });
+    }
+  }
+
   return (
     <section className="mb-6 rounded-2xl bg-amber-400/10 p-4 text-sm text-amber-100 ring-1 ring-amber-400/20">
-      <h2 className="mb-2 font-medium">
-        {reminders.length} {reminders.length === 1 ? "watch needs" : "watches need"} attention
-      </h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-medium">
+          {reminders.length} {reminders.length === 1 ? "watch needs" : "watches need"} attention
+        </h2>
+        {stale.length > 0 && (
+          <button
+            type="button"
+            onClick={checkMarket}
+            disabled={market?.loading}
+            className="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-amber-300/50 hover:bg-amber-300/10 disabled:opacity-50"
+          >
+            {market?.loading ? "Checking eBay…" : market?.cuts ? "Check again" : "Price against today's eBay"}
+          </button>
+        )}
+      </div>
+      {market?.error && <p className="mb-2 text-xs text-rose-300">{market.error}</p>}
       <ul className="space-y-2 text-xs">
-        {reminders.map(({ deal, kind, days, suggestion }) => (
-          <li key={deal.id} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-0 flex-1">
-              <span className="font-medium text-amber-50">{deal.title || "Untitled watch"}</span>
-              {kind === "unlisted"
-                ? ` · bought ${days} days ago and not listed yet`
-                : suggestion
-                ? ` · listed ${days} days at ${formatGbp(Number(deal.listedAt))} without selling`
-                : ` · listed ${days} days at break-even without selling. Try another site, or hold it.`}
-            </span>
-            {kind === "stale" && suggestion ? (
-              <button
-                type="button"
-                onClick={() => onDrop(deal.id, suggestion)}
-                className="rounded-full bg-amber-300 px-3 py-1 font-semibold text-amber-950 hover:bg-amber-200"
-              >
-                Drop to {formatGbp(suggestion)}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onOpen(deal.id)}
-                className="rounded-full px-3 py-1 font-semibold ring-1 ring-amber-300/50 hover:bg-amber-300/10"
-              >
-                {kind === "unlisted" ? "Draft a listing" : "Open"}
-              </button>
-            )}
-          </li>
-        ))}
+        {reminders.map(({ deal, kind, days, suggestion }) => {
+          const cut = market?.cuts?.[deal.id];
+          const checked = market?.cuts && deal.id in market.cuts;
+          const price = cut?.price ?? (cut?.alreadyUnder ? null : suggestion);
+          return (
+            <li key={deal.id} className="flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 flex-1">
+                <span className="font-medium text-amber-50">{deal.title || "Untitled watch"}</span>
+                {kind === "unlisted"
+                  ? ` · bought ${days} days ago and not listed yet`
+                  : suggestion || cut?.price
+                  ? ` · listed ${days} days at ${formatGbp(Number(deal.listedAt))} without selling`
+                  : ` · listed ${days} days at break-even without selling. Try another site, or hold it.`}
+                {checked && <MarketNote cut={cut} />}
+              </span>
+              {kind === "stale" && price ? (
+                <button
+                  type="button"
+                  onClick={() => onDrop(deal.id, price)}
+                  className="rounded-full bg-amber-300 px-3 py-1 font-semibold text-amber-950 hover:bg-amber-200"
+                >
+                  Drop to {formatGbp(price)}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpen(deal.id)}
+                  className="rounded-full px-3 py-1 font-semibold ring-1 ring-amber-300/50 hover:bg-amber-300/10"
+                >
+                  {kind === "unlisted" ? "Draft a listing" : "Open"}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <p className="mt-2 text-[11px] text-amber-200/70">
-        Suggested prices take 10% off and end in 9, never below what gets your money back after eBay fees. Updating
-        the price here doesn't change eBay; change the listing there too.
+        Listings unsold after two weeks get a suggested price: 10% off, or today's median eBay asking price once checked,
+        ending in 9 and never below what gets your money back after eBay fees. Updating the price here doesn't change eBay;
+        change the listing there too.
       </p>
     </section>
+  );
+}
+
+function MarketNote({ cut }) {
+  if (!cut) return <span className="block text-amber-200/70">Too few listings of this model on eBay today to compare.</span>;
+  if (cut.alreadyUnder)
+    return (
+      <span className="block text-amber-200/70">
+        Already at or under today's median of {formatGbp(cut.median)}. Better photos or a clearer title may help more than a
+        cut.
+      </span>
+    );
+  return (
+    <span className="block text-amber-200/70">
+      Today's median asking price is {formatGbp(cut.median)}.
+      {cut.atFloor
+        ? " That's below your break-even, so the suggestion stops at break-even."
+        : cut.belowTarget
+        ? " At this price you'd make less than your minimum profit."
+        : ""}
+    </span>
   );
 }
 
@@ -815,6 +874,7 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
           <div className="truncate text-sm text-zinc-100">{deal.title || "Untitled watch"}</div>
           <div className="text-xs text-zinc-500">
             Bought {formatGbp(Number(deal.boughtFor) || 0)}
+            {extraCosts(deal) > 0 && ` + ${formatGbp(extraCosts(deal))} extras`}
             {sold ? ` · sold ${formatGbp(Number(deal.soldFor))}${days !== null ? ` after ${days} ${days === 1 ? "day" : "days"}` : ""}` : " · in stock"}
           </div>
         </div>
@@ -835,6 +895,7 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
             <input type="date" value={deal.boughtOn} onChange={(e) => onChange({ boughtOn: e.target.value })} className={INPUT} />
           </Field>
           <Money label="Paid, including postage" value={deal.boughtFor} onChange={(boughtFor) => onChange({ boughtFor })} />
+          <ExtraCosts costs={deal.extraCosts ?? []} onChange={(extraCosts) => onChange({ extraCosts })} />
           <Money
             label="Asking median when bought"
             value={deal.askingMedian ?? ""}
@@ -854,7 +915,7 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
                 label="Listed at"
                 value={deal.listedAt ?? ""}
                 onChange={(listedAt) => onChange({ listedAt })}
-                hint="So the app can remind you if it hasn't sold in three weeks."
+                hint="So the app can remind you if it hasn't sold in two weeks."
               />
               <PhotoChecklist photos={deal.photos ?? {}} onChange={(photos) => onChange({ photos })} />
               <ListingDraft deal={deal} deals={deals} settings={settings} onChange={onChange} />
@@ -901,6 +962,74 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
         </div>
       )}
     </li>
+  );
+}
+
+// Money spent on a watch after buying it: a service, battery, strap and so
+// on. Counted in its profit, break-even price and stock cost.
+function ExtraCosts({ costs, onChange }) {
+  const total = extraCosts({ extraCosts: costs });
+  const change = (id, changes) => onChange(costs.map((cost) => (cost.id === id ? { ...cost, ...changes } : cost)));
+  return (
+    <div className="sm:col-span-2">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="text-xs text-zinc-400">
+          Extra costs{total > 0 && <span className="tabular-nums text-zinc-300">: {formatGbp(total)}</span>}
+        </span>
+        <button
+          type="button"
+          onClick={() => onChange([...costs, { id: `${Date.now()}`, what: "", amount: "" }])}
+          className="rounded-full px-3 py-1 text-xs font-semibold text-zinc-200 ring-1 ring-white/15 hover:bg-white/5"
+        >
+          Add a cost
+        </button>
+      </div>
+      {costs.length > 0 ? (
+        <ul className="space-y-2">
+          {costs.map((cost) => (
+            <li key={cost.id} className="flex items-center gap-2">
+              <input
+                type="text"
+                list="extra-cost-kinds"
+                value={cost.what}
+                placeholder="Service, battery, strap…"
+                aria-label="What it was for"
+                onChange={(e) => change(cost.id, { what: e.target.value })}
+                className={`${INPUT} min-w-0 flex-1`}
+              />
+              <div className="relative w-28 shrink-0">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">£</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  value={cost.amount ?? ""}
+                  aria-label="Amount"
+                  onChange={(e) => change(cost.id, { amount: e.target.value === "" ? "" : Number(e.target.value) })}
+                  className={`${INPUT} pl-7`}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => onChange(costs.filter((item) => item.id !== cost.id))}
+                aria-label="Remove this cost"
+                className="shrink-0 px-1 text-zinc-500 hover:text-rose-300"
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[11px] text-zinc-500">A service, battery, new strap or parts. Counted in profit and break-even.</p>
+      )}
+      <datalist id="extra-cost-kinds">
+        {COST_KINDS.map((kind) => (
+          <option key={kind} value={kind} />
+        ))}
+      </datalist>
+    </div>
   );
 }
 

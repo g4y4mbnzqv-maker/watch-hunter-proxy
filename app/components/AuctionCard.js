@@ -12,6 +12,7 @@ import { useSellerNotes } from "../client/sellerNotes";
 import { sellerMark } from "@/lib/sellerNotes";
 import { tooCheapAgainst } from "@/lib/fakes";
 import { GENDER_LABELS, genderOf } from "@/lib/caseDetails";
+import { MOVEMENT_LABELS, movementOf } from "@/lib/movement";
 
 const STATUS_STYLES = {
   deal: {
@@ -158,6 +159,8 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
             {item.modelRef && <Chip mono>{item.modelRef}</Chip>}
             {!item.modelRef && item.modelName && <Chip>{item.modelName}</Chip>}
             {genderOf(item.title) && <Chip>{GENDER_LABELS[genderOf(item.title)]}</Chip>}
+            {movementOf(item.title) && <Chip>{MOVEMENT_LABELS[movementOf(item.title)]}</Chip>}
+            {item.abroad && <Chip tone="sky">From {item.abroad.name}</Chip>}
             <span className="px-0.5">
               {isBuyItNow
                 ? item.bestOffer
@@ -181,7 +184,9 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
             label={isBuyItNow ? "Price" : ended ? "Last seen" : "Cost now"}
             value={formatGbp(item.totalCost)}
             hint={
-              item.postage === null
+              item.abroad
+                ? `incl. post and ${formatGbp(item.abroad.vat + item.abroad.handling)} import costs`
+                : item.postage === null
                 ? "postage unknown"
                 : item.postage === 0
                 ? "free postage"
@@ -196,6 +201,14 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
             hint={item.profit === null ? "" : `${formatGbp(item.profit)} profit`}
           />
         </dl>
+
+        {item.abroad && (
+          <p className="-mt-1.5 text-[11px] text-zinc-500">
+            {formatGbp(item.abroad.goods)} with post from {item.abroad.name}, plus {formatGbp(item.abroad.vat)} import VAT
+            {item.abroad.handling > 0 && ` and a ${formatGbp(item.abroad.handling)} courier fee`}.
+            {item.abroad.dutyMayApply && " Customs duty may also be due if it wasn't made in the EU."}
+          </p>
+        )}
 
         {!ended && item.vintedProfit !== undefined && item.profit !== null && item.status !== "check" && (
           <VintedLine item={item} />
@@ -293,7 +306,11 @@ function Chip({ children, tone, mono }) {
   return (
     <span
       className={`rounded-md px-1.5 py-0.5 ${mono ? "font-mono" : ""} ${
-        tone === "emerald" ? "bg-emerald-400/15 text-emerald-300" : "bg-white/5 text-zinc-300"
+        tone === "emerald"
+          ? "bg-emerald-400/15 text-emerald-300"
+          : tone === "sky"
+          ? "bg-sky-400/15 text-sky-300"
+          : "bg-white/5 text-zinc-300"
       }`}
     >
       {children}

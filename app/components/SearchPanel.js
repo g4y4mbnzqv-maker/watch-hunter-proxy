@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { MOVEMENT_CHOICES } from "@/lib/movement";
+import { EUROPE_COUNTRIES } from "@/lib/europe";
 import BrandPicker from "./BrandPicker";
 import { GEM_MAX_PRICE } from "@/lib/gems";
 import ConditionFilter from "./ConditionFilter";
@@ -37,6 +39,10 @@ export default function SearchPanel({
   onGradesChange,
   gender = "all",
   onGenderChange,
+  movement = "all",
+  onMovementChange,
+  region = "uk",
+  onRegionChange,
 }) {
   const [brand, setBrand] = useState("Seiko");
   const busy = loading || paused;
@@ -109,14 +115,36 @@ export default function SearchPanel({
       <details className="group mt-4 border-t border-white/5 pt-3 [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs">
           <span className="font-medium text-zinc-300">Filters</span>
-          <span className="truncate text-zinc-500">{filterSummary({ listingTypes, grades, includeJunk, hideRisky, guaranteedOnly, gender })}</span>
+          <span className="truncate text-zinc-500">{filterSummary({ listingTypes, grades, includeJunk, hideRisky, guaranteedOnly, gender, movement, region })}</span>
           <span aria-hidden="true" className="text-zinc-500 transition group-open:rotate-180">▾</span>
         </summary>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Sellers in">
+        <span className="mr-1 text-zinc-500">Sellers in:</span>
+        {[
+          ["uk", "the UK"],
+          ["europe", EUROPE_COUNTRIES.map((country) => country.name).join(", ")],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={region === key}
+            onClick={() => onRegionChange?.(key)}
+            className={`rounded-full px-3 py-1 ring-1 ${
+              region === key ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {region === "europe" && (
+        <p className="mt-1.5 text-[11px] text-zinc-500">
+          Prices include postage to the UK and 20% import VAT, plus a £12 courier fee over £135. Watches over £135 that weren't
+          made in the EU (Swiss, Japanese) may also owe customs duty. Hidden gems still searches the UK.
+        </p>
+      )}
+
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <span className="flex items-center gap-1.5 text-xs text-zinc-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Watches located in the UK
-        </span>
         <Checkbox checked={includeJunk} onChange={onIncludeJunkChange}>
           Include parts and repairs
         </Checkbox>
@@ -145,6 +173,24 @@ export default function SearchPanel({
         ))}
       </div>
 
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Movement">
+        <span className="mr-1 text-zinc-500">Movement:</span>
+        {MOVEMENT_CHOICES.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={movement === key}
+            onClick={() => onMovementChange?.(key)}
+            className={`rounded-full px-3 py-1 ring-1 ${
+              movement === key ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <span className="text-[11px] text-zinc-500">Titles that don't say stay in.</span>
+      </div>
+
       <div className="mt-3">
         <ListingTypeFilter selected={listingTypes} onChange={onListingTypesChange} />
       </div>
@@ -156,16 +202,19 @@ export default function SearchPanel({
 }
 
 // The filters in one line, so they can stay folded away
-export function filterSummary({ listingTypes, grades, includeJunk, hideRisky, guaranteedOnly, gender }) {
+export function filterSummary({ listingTypes, grades, includeJunk, hideRisky, guaranteedOnly, gender, movement, region }) {
   const types =
     listingTypes.length > 1 ? "Auctions and Buy It Now" : listingTypes[0] === "AUCTION" ? "Auctions only" : "Buy It Now only";
   const conditions = grades.length >= GRADES.length ? "any condition" : `${grades.length} of ${GRADES.length} conditions`;
   const extras = [
+    region === "europe" && "sellers in Europe",
     includeJunk && "parts included",
     !hideRisky && "risky sellers shown",
     guaranteedOnly && "Authenticity Guarantee only",
     gender === "mens" && "men's",
     gender === "ladies" && "ladies' only",
+    movement === "mechanical" && "automatic or hand-wound",
+    movement === "battery" && "quartz, solar or kinetic",
   ].filter(Boolean);
   return [types, conditions, ...extras].join(", ");
 }

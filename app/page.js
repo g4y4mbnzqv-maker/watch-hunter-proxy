@@ -12,6 +12,7 @@ import { LoadingPanel } from "./components/Placeholders";
 const lazy = (load) => dynamic(load, { loading: () => <LoadingPanel /> });
 const ListingCheck = lazy(() => import("./components/ListingCheck"));
 const PhotoPricer = lazy(() => import("./components/PhotoPricer"));
+const SerialDecoder = lazy(() => import("./components/SerialDecoder"));
 const Watchlist = lazy(() => import("./components/Watchlist"));
 const PriceIndex = lazy(() => import("./components/PriceIndex"));
 const DealLog = lazy(() => import("./components/DealLog"));
@@ -38,6 +39,7 @@ import { formatGbp } from "./components/format";
 import { sellerMark, withSellerMark } from "@/lib/sellerNotes";
 import { buildTaste } from "@/lib/forYou";
 import { fitsGender } from "@/lib/caseDetails";
+import { fitsMovement } from "@/lib/movement";
 import { SellerNotesContext } from "./client/sellerNotes";
 import { DEFAULT_SETTINGS } from "@/lib/profit";
 import { modelKey } from "@/lib/models";
@@ -72,6 +74,10 @@ export default function Home() {
   const [guaranteedOnly, setGuaranteedOnly] = useStoredState("wh-guaranteed-only", false, { sync: true });
   // All watches, men's (and titles that don't say) or ladies' only
   const [gender, setGender] = useStoredState("wh-gender", "all", { sync: true });
+  // Automatic, quartz or either
+  const [movement, setMovement] = useStoredState("wh-movement", "all", { sync: true });
+  // Search UK sellers, or sellers in Germany, France and Ireland
+  const [region, setRegion] = useStoredState("wh-region", "uk");
   // Sellers you trust or avoid, shared with every card
   const [sellerNotes, setSellerNotes] = useStoredState("wh-seller-notes", {}, { sync: true });
   const sellerNotesValue = useMemo(
@@ -180,6 +186,7 @@ export default function Home() {
   const scanner = useScanner({
     listingTypes,
     includeJunk,
+    region,
     onLimitHit: usage.markLimitHit,
     onScanned: ({ topDeals, gems }) => {
       setScanId((id) => id + 1);
@@ -251,7 +258,7 @@ export default function Home() {
     // A seller you trust is never hidden as risky
     const isRisky = (item) => hideRisky && mark(item) !== "trust" && item.sellerCheck.level === "risky";
     const overBudget = (item) => settings.maxBudget > 0 && item.totalCost > settings.maxBudget;
-    const counts = { avoided: 0, risky: 0, overBudget: 0, otherCondition: 0, notGuaranteed: 0, otherGender: 0 };
+    const counts = { avoided: 0, risky: 0, overBudget: 0, otherCondition: 0, notGuaranteed: 0, otherGender: 0, otherMovement: 0 };
     const kept = [];
     // Hidden listings with the reason, for "Show hidden"
     const held = [];
@@ -268,10 +275,11 @@ export default function Home() {
       else if (!grades.includes(item.conditionCheck.grade)) hide(item, "otherCondition", "in a condition you've filtered out");
       else if (guaranteedOnly && !item.authenticityGuarantee) hide(item, "notGuaranteed", "without Authenticity Guarantee");
       else if (!fitsGender(item.title, gender)) hide(item, "otherGender", gender === "ladies" ? "not a ladies' watch" : "a ladies' watch");
+      else if (!fitsMovement(item.title, movement)) hide(item, "otherMovement", movement === "battery" ? "an automatic or hand-wound watch" : "a quartz, solar or kinetic watch");
       else kept.push(item);
     }
     return { shown: kept, hidden: counts, hiddenItems: held };
-  }, [live, hideRisky, settings.maxBudget, grades, guaranteedOnly, sellerNotes, gender]);
+  }, [live, hideRisky, settings.maxBudget, grades, guaranteedOnly, sellerNotes, gender, movement]);
 
   const { watchlist } = watch;
   // What you go for, from your saves and buys, for the "For you" sort
@@ -389,14 +397,19 @@ export default function Home() {
             onGuaranteedOnlyChange={setGuaranteedOnly}
             gender={gender}
             onGenderChange={setGender}
+            movement={movement}
+            onMovementChange={setMovement}
+            region={region}
+            onRegionChange={setRegion}
             listingTypes={listingTypes}
             onListingTypesChange={setListingTypes}
             grades={grades}
             onGradesChange={setGrades}
           />
 
-          {!scanner.loading && <PhotoPricer settings={settings} />}
-          {!scanner.loading && <ListingCheck settings={settings} />}
+          {!scanner.loading && <PhotoPricer settings={settings} onBought={onLogPurchase} />}
+          {!scanner.loading && <ListingCheck settings={settings} onBought={onLogPurchase} />}
+          {!scanner.loading && <SerialDecoder />}
 
           {scanner.error && <Notice tone="rose">{scanner.error}</Notice>}
 

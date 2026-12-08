@@ -38,7 +38,7 @@ const QUIET = "rounded-full px-3.5 py-2 text-sm text-zinc-300 ring-1 ring-white/
 
 // Photo wizard: take a photo, tick the listings that are the same watch,
 // and get a price guide with the most to pay
-export default function PhotoPricer({ settings }) {
+export default function PhotoPricer({ settings, onBought }) {
   const [step, setStep] = useState("photo");
   const [preview, setPreview] = useState(null);
   const [matches, setMatches] = useState([]);
@@ -258,6 +258,21 @@ export default function PhotoPricer({ settings }) {
             )}
             {byName?.error && <p className="text-xs text-rose-300">{byName.error}</p>}
 
+            {onBought && (guide || nameGuide) && (
+              <BoughtIt
+                onBought={(paid) =>
+                  onBought({
+                    title: name.trim() || chosen[0]?.title || "",
+                    image: chosen[0]?.image ?? "",
+                    totalCost: paid,
+                    // The by-name median is the same kind of figure scans use
+                    comps: { median: byName?.stats?.median ?? guide?.median ?? null },
+                    resale: nameGuide?.resale ?? guide?.resale ?? null,
+                  })
+                }
+              />
+            )}
+
             <p className="text-xs text-zinc-500">
               Asking prices are higher than what watches sell for, so the likely sale uses your expected sale price. Check the
               watch runs, and look at the caseback and movement before paying.
@@ -274,6 +289,41 @@ export default function PhotoPricer({ settings }) {
         )}
       </div>
     </details>
+  );
+}
+
+// Logs the watch in your sales log at what you paid, with the price guide
+// saved so the app can learn from the sale later
+function BoughtIt({ onBought }) {
+  const [paid, setPaid] = useState("");
+  const amount = Number(paid);
+  return (
+    <form
+      className="flex flex-wrap items-end gap-2 rounded-xl bg-emerald-400/5 p-3 ring-1 ring-emerald-400/20"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (amount > 0) onBought(amount);
+      }}
+    >
+      <label className="min-w-0 flex-1">
+        <span className="mb-1 block text-xs text-zinc-400">Bought it? What did you pay?</span>
+        <span className="relative block">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">£</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            value={paid}
+            onChange={(e) => setPaid(e.target.value)}
+            className="w-full rounded-xl bg-black/30 py-2 pl-7 pr-3 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400/50"
+          />
+        </span>
+      </label>
+      <button type="submit" disabled={!(amount > 0)} className={BUTTON}>
+        Add to sales log
+      </button>
+    </form>
   );
 }
 
