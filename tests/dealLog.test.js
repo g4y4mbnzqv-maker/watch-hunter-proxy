@@ -61,7 +61,7 @@ describe("toCsv", () => {
     const csv = toCsv([deal({ title: 'Seiko "Turtle", boxed', soldFor: 240, soldOn: "2026-10-15" })], settings);
     const [header, row] = csv.split("\n");
     expect(header).toContain("Bought for (incl. postage)");
-    expect(row).toMatch(/^"Seiko ""Turtle"", boxed",Seiko,2026-10-01,120,300,255,2026-10-15,240,eBay,31.2,5,83.8,$/);
+    expect(row).toMatch(/^"Seiko ""Turtle"", boxed",Seiko,2026-10-01,120,,,300,255,2026-10-15,240,eBay,31.2,5,83.8,$/);
   });
 });
 
@@ -71,5 +71,30 @@ describe("brandFromTitle", async () => {
     expect(brandFromTitle("Grand Seiko SBGA211 Snowflake")).toBe("Grand Seiko");
     expect(brandFromTitle("Vintage TAG HEUER 2000 diver")).toBe("TAG Heuer");
     expect(brandFromTitle("Gents automatic watch")).toBeNull();
+  });
+});
+
+describe("extra costs", () => {
+  it("come off profit and add to stock cost", async () => {
+    const { dealProfit, extraCosts, summarise } = await import("@/lib/dealLog");
+    const settings = { sellingFeePercent: 0 };
+    const costs = [
+      { id: "a", what: "Service", amount: 60 },
+      { id: "b", what: "Strap", amount: "" },
+      { id: "c", what: "Battery", amount: 8.5 },
+    ];
+    expect(extraCosts({ extraCosts: costs })).toBe(68.5);
+    expect(extraCosts({})).toBe(0);
+    const sold = { boughtFor: 100, soldFor: 250, fees: 0, postageOut: 5, platform: "ebay", extraCosts: costs };
+    expect(dealProfit(sold, settings)).toBe(76.5);
+    expect(summarise([{ boughtFor: 100, soldFor: "", extraCosts: costs }], settings).stockCost).toBe(168.5);
+  });
+
+  it("are listed in the CSV", async () => {
+    const { toCsv } = await import("@/lib/dealLog");
+    const csv = toCsv([{ title: "Seiko", boughtFor: 100, soldFor: "", extraCosts: [{ id: "a", what: "Service", amount: 60 }] }], {
+      sellingFeePercent: 13,
+    });
+    expect(csv).toContain(",60,Service £60,");
   });
 });

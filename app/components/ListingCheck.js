@@ -22,7 +22,7 @@ const INPUT =
 // Values a watch seen on Vinted, Facebook, Gumtree or anywhere else against
 // today's eBay asking prices, with the same profit sums and fake checks as a
 // scan. Nothing is fetched from the other site: you copy the title and price.
-export default function ListingCheck({ settings }) {
+export default function ListingCheck({ settings, onBought }) {
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -146,6 +146,26 @@ export default function ListingCheck({ settings }) {
               </p>
             )}
             {overBudget && <p className="mt-1 text-xs text-amber-200">That's over your {formatGbp(settings.maxBudget)} limit.</p>}
+            {onBought && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onBought({
+                      title: result.title,
+                      brand: result.brand,
+                      totalCost: result.totalCost,
+                      comps: result.comps,
+                      resale: result.status === "unknown" ? null : result.resale,
+                    })
+                  }
+                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10"
+                >
+                  I bought it
+                </button>
+                <span className="text-[11px] text-zinc-500">Adds it to your sales log at {formatGbp(result.totalCost)}.</span>
+              </div>
+            )}
           </div>
         )}
       </form>

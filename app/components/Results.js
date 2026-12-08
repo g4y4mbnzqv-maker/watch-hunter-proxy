@@ -99,6 +99,7 @@ export default function Results({
             hidden.otherCondition > 0 && `${hidden.otherCondition} in other conditions`,
             hidden.notGuaranteed > 0 && `${hidden.notGuaranteed} without Authenticity Guarantee`,
             hidden.otherGender > 0 && `${hidden.otherGender} for the other gender`,
+            hidden.otherMovement > 0 && `${hidden.otherMovement} with another movement`,
           ])}
         />
         <Stat label="With a resale estimate" value={stats.priced} />
