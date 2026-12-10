@@ -61,7 +61,7 @@ describe("toCsv", () => {
     const csv = toCsv([deal({ title: 'Seiko "Turtle", boxed', soldFor: 240, soldOn: "2026-10-15" })], settings);
     const [header, row] = csv.split("\n");
     expect(header).toContain("Bought for (incl. postage)");
-    expect(row).toMatch(/^"Seiko ""Turtle"", boxed",Seiko,2026-10-01,120,,,300,255,2026-10-15,240,eBay,31.2,5,83.8,$/);
+    expect(row).toMatch(/^"Seiko ""Turtle"", boxed",Seiko,,,2026-10-01,120,,,300,255,2026-10-15,240,eBay,31.2,5,83.8,$/);
   });
 });
 
@@ -96,5 +96,31 @@ describe("extra costs", () => {
       sellingFeePercent: 13,
     });
     expect(csv).toContain(",60,Service £60,");
+  });
+});
+
+describe("bought from", () => {
+  it("is filled in from the listing", async () => {
+    const { sourceOf } = await import("@/lib/dealLog");
+    expect(sourceOf({ listingType: "AUCTION" })).toBe("ebay-auction");
+    expect(sourceOf({ listingType: "BUY_IT_NOW", url: "https://www.ebay.co.uk/itm/1" })).toBe("ebay-bin");
+    expect(sourceOf({ listingType: "BUY_IT_NOW", abroad: { country: "DE" } })).toBe("ebay-europe");
+    expect(sourceOf({ title: "From a car boot" })).toBe("");
+  });
+
+  it("reports profit, margin and profit an hour by source", async () => {
+    const { sourceReport } = await import("@/lib/dealLog");
+    const settings = { sellingFeePercent: 0 };
+    const deals = [
+      { source: "car-boot", boughtFor: 20, soldFor: 120, fees: 0, postageOut: 0, hours: 2 },
+      { source: "car-boot", boughtFor: 30, soldFor: 80, fees: 0, postageOut: 0 },
+      { source: "car-boot", boughtFor: 10, soldFor: "" },
+      { source: "ebay-auction", boughtFor: 100, soldFor: 140, fees: 0, postageOut: 0, hours: 4 },
+      { boughtFor: 50, soldFor: "" },
+    ];
+    const [boot, auction, unset] = sourceReport(deals, settings);
+    expect(boot).toMatchObject({ label: "Car boot or market", bought: 3, sold: 2, inStock: 1, profit: 150, average: 75, margin: 300, perHour: 50 });
+    expect(auction).toMatchObject({ profit: 40, margin: 40, perHour: 10 });
+    expect(unset).toMatchObject({ source: "", label: "Not set", sold: 0, average: null, margin: null });
   });
 });

@@ -3,9 +3,16 @@
 import CardGrid from "./CardGrid";
 import WantedList from "./WantedList";
 import { EmptyState, Notice } from "./Placeholders";
+import { useSellerNotes } from "../client/sellerNotes";
+import { MAX_FOLLOWED, followedSellers, sellerSearchUrl } from "@/lib/sellerNotes";
 
 export default function Watchlist({ watch, items = watch.items, now, paused, onSetResale, onFindDeals, onLogPurchase, wanted, onWantedChange }) {
-  const wantedList = <WantedList wanted={wanted} onChange={onWantedChange} now={now} paused={paused} />;
+  const wantedList = (
+    <>
+      <WantedList wanted={wanted} onChange={onWantedChange} now={now} paused={paused} />
+      <FollowedSellers />
+    </>
+  );
   if (!items.length) {
     return (
       <>
@@ -80,6 +87,33 @@ export default function Watchlist({ watch, items = watch.items, now, paused, onS
         onSetResale={onSetResale}
         onLogPurchase={onLogPurchase}
       />
+    </section>
+  );
+}
+
+// Sellers you follow: deal alerts tell you when they list a new watch
+function FollowedSellers() {
+  const { notes, setFollow } = useSellerNotes();
+  const sellers = followedSellers(notes);
+  if (!sellers.length) return null;
+  return (
+    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+      <h2 className="text-sm font-medium text-zinc-100">
+        Sellers you follow <span className="font-normal text-zinc-500">{sellers.length} of {MAX_FOLLOWED}</span>
+      </h2>
+      <p className="mt-0.5">With deal alerts on, your phone gets an alert when one of these lists a watch.</p>
+      <ul className="mt-2 space-y-1.5">
+        {sellers.map((seller) => (
+          <li key={seller.key} className="flex items-center justify-between gap-3">
+            <a href={sellerSearchUrl(seller.name)} target="_blank" rel="noopener noreferrer" className="truncate text-sky-300 hover:text-sky-200">
+              {seller.name} ↗
+            </a>
+            <button type="button" onClick={() => setFollow(seller.name, false)} className="shrink-0 text-zinc-500 hover:text-rose-300">
+              Unfollow
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

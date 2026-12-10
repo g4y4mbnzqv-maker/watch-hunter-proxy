@@ -9,7 +9,7 @@ import { gradeLabel } from "@/lib/condition";
 import { ebayImage } from "@/lib/images";
 import { readJson } from "../client/readJson";
 import { useSellerNotes } from "../client/sellerNotes";
-import { sellerMark } from "@/lib/sellerNotes";
+import { isFollowed, sellerMark } from "@/lib/sellerNotes";
 import { tooCheapAgainst } from "@/lib/fakes";
 import { GENDER_LABELS, genderOf } from "@/lib/caseDetails";
 import { MOVEMENT_LABELS, movementOf } from "@/lib/movement";
@@ -592,9 +592,10 @@ function RoughNote({ reasons }) {
 
 // Your mark on the seller, with buttons to change it
 function SellerMarks({ seller }) {
-  const { notes, setMark } = useSellerNotes();
+  const { notes, setMark, setFollow, followLimit } = useSellerNotes();
   if (!seller?.username) return null;
   const mark = sellerMark(notes, seller);
+  const following = isFollowed(notes, seller);
   const button = (value, label, on) => (
     <button
       type="button"
@@ -610,6 +611,18 @@ function SellerMarks({ seller }) {
       {mark === "trust" && <span className="text-emerald-300">You trust this seller.</span>}
       {mark === "avoid" && <span className="text-rose-300">You avoid this seller.</span>}
       <span className="ml-auto flex gap-1.5">
+        <button
+          type="button"
+          onClick={() => setFollow(seller.username, !following)}
+          aria-pressed={following}
+          disabled={!following && followLimit}
+          title={!following && followLimit ? "You follow 10 sellers already. Unfollow one in the Watchlist tab." : "Get an alert when they list a watch"}
+          className={`rounded-full px-2 py-0.5 ring-1 disabled:opacity-40 ${
+            following ? "bg-sky-400/15 text-sky-200 ring-sky-400/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
+          }`}
+        >
+          {following ? "Following" : "Follow"}
+        </button>
         {button("trust", mark === "trust" ? "Trusted" : "Trust", "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40")}
         {button("avoid", mark === "avoid" ? "Avoided" : "Avoid", "bg-rose-400/15 text-rose-200 ring-rose-400/40")}
       </span>

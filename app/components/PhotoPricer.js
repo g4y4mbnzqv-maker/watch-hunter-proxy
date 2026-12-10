@@ -248,6 +248,11 @@ export default function PhotoPricer({ settings, onBought }) {
                   Asking {formatGbp(byName.stats.low)} to {formatGbp(byName.stats.high)} across {byName.stats.count} pre-owned
                   listings, middle <strong className="tabular-nums">{formatGbp(byName.stats.median)}</strong>
                 </p>
+                {byName.stats.savedAt && (
+                  <p className="mt-1 text-xs text-amber-200">
+                    No signal, so these are prices saved on {new Date(byName.stats.savedAt).toLocaleDateString("en-GB")}.
+                  </p>
+                )}
                 {nameGuide && <PriceLines guide={nameGuide} settings={settings} />}
               </div>
             )}

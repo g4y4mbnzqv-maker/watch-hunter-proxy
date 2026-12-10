@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatGbp } from "./format";
-import { fetchPrices } from "../client/priceCheck";
+import { fetchPrices, savePricesForOffline, savedPricesSummary } from "../client/priceCheck";
 import { analyse } from "@/lib/profit";
 import { brandFromTitle } from "@/lib/brands";
 import { oftenFakedBrand } from "@/lib/fakes";
@@ -22,7 +22,7 @@ const INPUT =
 // Values a watch seen on Vinted, Facebook, Gumtree or anywhere else against
 // today's eBay asking prices, with the same profit sums and fake checks as a
 // scan. Nothing is fetched from the other site: you copy the title and price.
-export default function ListingCheck({ settings, onBought }) {
+export default function ListingCheck({ settings, onBought, offlineTitles = [] }) {
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -129,6 +129,11 @@ export default function ListingCheck({ settings, onBought }) {
                   Resale about {formatGbp(result.resale)}, from {result.comps.count} eBay listings asking{" "}
                   {formatGbp(result.comps.low)} to {formatGbp(result.comps.high)} (median {formatGbp(result.comps.median)}).
                 </p>
+                {result.comps.savedAt && (
+                  <p className="mt-1 text-xs text-amber-200">
+                    No signal, so this uses prices saved on {new Date(result.comps.savedAt).toLocaleDateString("en-GB")}.
+                  </p>
+                )}
                 {result.roughReasons?.length > 0 && (
                   <p className="mt-1 text-xs text-amber-200">Rough estimate: {result.roughReasons.join(", ")}.</p>
                 )}
@@ -169,6 +174,52 @@ export default function ListingCheck({ settings, onBought }) {
           </div>
         )}
       </form>
+      <OfflinePrices titles={offlineTitles} />
     </details>
+  );
+}
+
+// Saves today's prices for the models you're most likely to meet, so a
+// check still works with no signal. Prices you check are saved too.
+function OfflinePrices({ titles }) {
+  const [summary, setSummary] = useState(null);
+  const [state, setState] = useState(null);
+  useEffect(() => setSummary(savedPricesSummary()), []);
+
+  async function save() {
+    setState({ progress: { done: 0, total: titles.length } });
+    try {
+      const result = await savePricesForOffline(titles, (progress) => setState({ progress }));
+      setState({ result });
+      setSummary(savedPricesSummary());
+    } catch (err) {
+      setState({ error: err.message });
+    }
+  }
+
+  return (
+    <div className="mx-4 mb-4 rounded-xl bg-black/20 p-3 text-xs text-zinc-400 ring-1 ring-white/5">
+      <p className="font-medium text-zinc-200">Prices for when there's no signal</p>
+      <p className="mt-0.5">
+        Saves today's prices for your stock, watchlist, wanted list and the busiest models in the price index, so this check
+        still answers at a car boot.
+        {summary?.count > 0 &&
+          ` ${summary.count} ${summary.count === 1 ? "model" : "models"} saved, newest on ${new Date(summary.newest).toLocaleDateString("en-GB")}.`}
+      </p>
+      <button
+        type="button"
+        onClick={save}
+        disabled={Boolean(state?.progress) || !titles.length}
+        className="mt-2 rounded-full px-3 py-1 font-semibold text-emerald-200 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10 disabled:opacity-50"
+      >
+        {state?.progress ? `Saving ${state.progress.done} of ${state.progress.total}…` : "Save prices now"}
+      </button>
+      {state?.result && (
+        <p className="mt-1 text-emerald-300">
+          Checked {state.result.checked} {state.result.checked === 1 ? "model" : "models"}, {state.result.priced} with enough listings to price.
+        </p>
+      )}
+      {state?.error && <p className="mt-1 text-rose-300">{state.error}</p>}
+    </div>
   );
 }
