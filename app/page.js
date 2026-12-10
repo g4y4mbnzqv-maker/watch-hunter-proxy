@@ -13,6 +13,7 @@ const lazy = (load) => dynamic(load, { loading: () => <LoadingPanel /> });
 const ListingCheck = lazy(() => import("./components/ListingCheck"));
 const PhotoPricer = lazy(() => import("./components/PhotoPricer"));
 const SerialDecoder = lazy(() => import("./components/SerialDecoder"));
+const JobLots = lazy(() => import("./components/JobLots"));
 const Watchlist = lazy(() => import("./components/Watchlist"));
 const PriceIndex = lazy(() => import("./components/PriceIndex"));
 const DealLog = lazy(() => import("./components/DealLog"));
@@ -36,7 +37,7 @@ import { HIDDEN_GEMS } from "./client/useScanner";
 import { cleanTopBrands } from "./client/topBrands";
 import { POPULAR } from "@/lib/brands";
 import { formatGbp } from "./components/format";
-import { sellerMark, withSellerMark } from "@/lib/sellerNotes";
+import { MAX_FOLLOWED, followedSellers, sellerMark, withFollow, withSellerMark } from "@/lib/sellerNotes";
 import { buildTaste } from "@/lib/forYou";
 import { fitsGender } from "@/lib/caseDetails";
 import { fitsMovement } from "@/lib/movement";
@@ -81,7 +82,16 @@ export default function Home() {
   // Sellers you trust or avoid, shared with every card
   const [sellerNotes, setSellerNotes] = useStoredState("wh-seller-notes", {}, { sync: true });
   const sellerNotesValue = useMemo(
-    () => ({ notes: sellerNotes, setMark: (username, mark) => setSellerNotes((current) => withSellerMark(current, username, mark)) }),
+    () => ({
+      notes: sellerNotes,
+      setMark: (username, mark) => setSellerNotes((current) => withSellerMark(current, username, mark)),
+      setFollow: (username, follow) =>
+        setSellerNotes((current) =>
+          // A cap, since each followed seller costs an eBay call per alert check
+          follow && followedSellers(current).length >= MAX_FOLLOWED ? current : withFollow(current, username, follow)
+        ),
+      followLimit: followedSellers(sellerNotes).length >= MAX_FOLLOWED,
+    }),
     [sellerNotes, setSellerNotes]
   );
   // Condition grades to show; every grade by default
@@ -282,6 +292,20 @@ export default function Home() {
   }, [live, hideRisky, settings.maxBudget, grades, guaranteedOnly, sellerNotes, gender, movement]);
 
   const { watchlist } = watch;
+  // Models worth having prices for with no signal: your stock, saves,
+  // wanted list and the busiest models in the price index
+  const offlineTitles = useMemo(() => {
+    const stock = dealBook.deals.filter((deal) => !deal.soldFor && deal.soldFor !== 0).map((deal) => deal.title);
+    const saved = Object.values(watchlist).map((item) => item?.title);
+    const wantedTitles = wanted.map((want) => want.query);
+    const busiest = [...(indexModels ?? [])]
+      .sort((a, b) => b.listings - a.listings)
+      .slice(0, 40)
+      .map((model) =>
+        model.brand && !model.label.toLowerCase().startsWith(model.brand.toLowerCase()) ? `${model.brand} ${model.label}` : model.label
+      );
+    return [...stock, ...saved, ...wantedTitles, ...busiest].filter(Boolean).slice(0, 80);
+  }, [dealBook.deals, watchlist, wanted, indexModels]);
   // What you go for, from your saves and buys, for the "For you" sort
   const taste = useMemo(() => buildTaste({ watchlist, deals: dealBook.deals }), [watchlist, dealBook.deals]);
   const watchItems = useMemo(() => withTrends(watch.items, trends), [watch.items, trends]);
@@ -408,7 +432,8 @@ export default function Home() {
           />
 
           {!scanner.loading && <PhotoPricer settings={settings} onBought={onLogPurchase} />}
-          {!scanner.loading && <ListingCheck settings={settings} onBought={onLogPurchase} />}
+          {!scanner.loading && <JobLots settings={settings} onBought={onLogPurchase} onLimitHit={usage.markLimitHit} />}
+          {!scanner.loading && <ListingCheck settings={settings} onBought={onLogPurchase} offlineTitles={offlineTitles} />}
           {!scanner.loading && <SerialDecoder />}
 
           {scanner.error && <Notice tone="rose">{scanner.error}</Notice>}

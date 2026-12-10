@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useStoredState } from "./hooks";
 import { brandFromTitle } from "@/lib/brands";
 import { TYPOS } from "@/lib/overlooked";
+import { sourceOf } from "@/lib/dealLog";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -32,6 +33,8 @@ export function useDeals() {
         image: item.image ?? "",
         boughtOn: today(),
         boughtFor: item.totalCost ?? "",
+        source: item.source ?? sourceOf(item),
+        hours: "",
         // What the app's estimate rested on, to check it against the sale
         askingMedian: item.comps?.median ?? null,
         estimate: item.resale ?? null,

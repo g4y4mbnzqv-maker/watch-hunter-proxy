@@ -11,7 +11,7 @@ import { readJson } from "../client/readJson";
 import EbayLister from "./EbayLister";
 import { resalePercentFor } from "@/lib/profit";
 import { REPORTING_AMOUNT, REPORTING_SALES, TRADING_ALLOWANCE, inTaxYear, platformReporting, salesTaxYears, taxYearSummary } from "@/lib/tax";
-import { COST_KINDS, MIN_SALES_FOR_RATIO, PLATFORMS, pastSales, dealCost, dealFees, extraCosts, dealProfit, daysToSell, isSold, saleRatio, summarise, toCsv } from "@/lib/dealLog";
+import { COST_KINDS, MIN_SALES_FOR_RATIO, PLATFORMS, SOURCES, sourceReport, pastSales, dealCost, dealFees, extraCosts, dealProfit, daysToSell, isSold, saleRatio, summarise, toCsv } from "@/lib/dealLog";
 
 // Watches you bought and sold: running profit, and what your real sale
 // prices say about the "Expected sale price" setting
@@ -126,6 +126,8 @@ export default function DealLog({ dealBook, settings, onSettingsChange, openId, 
 
       <div className="mt-6">
       <ReviewPanel review={review} />
+
+      <SourcePanel deals={deals} settings={settings} />
 
       <TaxPanel deals={deals} settings={settings} />
 
@@ -316,6 +318,54 @@ function RatioPanel({ ratio, settings, onSettingsChange }) {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+
+// Profit by where you bought, so you know where to spend your time
+function SourcePanel({ deals, settings }) {
+  const rows = useMemo(() => sourceReport(deals, settings), [deals, settings]);
+  if (!rows.some((row) => row.sold > 0)) return null;
+  const unset = rows.find((row) => row.source === "");
+  return (
+    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+      <h2 className="mb-2 text-sm font-medium text-zinc-100">Where your best buys come from</h2>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[22rem] text-left">
+          <thead className="text-[11px] uppercase tracking-widest text-zinc-500">
+            <tr>
+              <th className="py-1 pr-2 font-medium">Source</th>
+              <th className="py-1 pr-2 text-right font-medium">Sold</th>
+              <th className="py-1 pr-2 text-right font-medium">Profit</th>
+              <th className="py-1 pr-2 text-right font-medium">Each</th>
+              <th className="py-1 pr-2 text-right font-medium">Margin</th>
+              <th className="py-1 text-right font-medium">An hour</th>
+            </tr>
+          </thead>
+          <tbody className="tabular-nums">
+            {rows.map((row) => (
+              <tr key={row.source} className="border-t border-white/5">
+                <td className="py-1.5 pr-2 text-zinc-200">
+                  {row.label}
+                  {row.inStock > 0 && <span className="text-zinc-500"> · {row.inStock} in stock</span>}
+                </td>
+                <td className="py-1.5 pr-2 text-right">{row.sold}</td>
+                <td className={`py-1.5 pr-2 text-right ${row.profit > 0 ? "text-emerald-300" : row.profit < 0 ? "text-rose-300" : ""}`}>
+                  {row.sold ? formatGbp(row.profit) : "–"}
+                </td>
+                <td className="py-1.5 pr-2 text-right">{row.average === null ? "–" : formatGbp(row.average)}</td>
+                <td className="py-1.5 pr-2 text-right">{row.margin === null ? "–" : `${row.margin}%`}</td>
+                <td className="py-1.5 text-right">{row.perHour === null ? "–" : formatGbp(row.perHour)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-[11px] text-zinc-500">
+        Margin is profit as a share of what the sold watches cost, extras included. "An hour" counts sales where you logged the
+        time spent.
+        {unset ? ` ${unset.bought} ${unset.bought === 1 ? "watch has" : "watches have"} no source yet: open one and set "Bought from".` : ""}
+      </p>
+    </section>
+  );
+}
 
 // The last 7 and 30 days, best and worst brands, and price moves
 function ReviewPanel({ review }) {
@@ -893,6 +943,27 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
           </Field>
           <Field label="Bought on">
             <input type="date" value={deal.boughtOn} onChange={(e) => onChange({ boughtOn: e.target.value })} className={INPUT} />
+          </Field>
+          <Field label="Bought from">
+            <select value={deal.source ?? ""} onChange={(e) => onChange({ source: e.target.value })} className={INPUT}>
+              <option value="">Not set</option>
+              {SOURCES.map((source) => (
+                <option key={source.key} value={source.key}>
+                  {source.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Time spent, hours" hint="Finding, buying, photographing and selling it. For profit an hour.">
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.25"
+              value={deal.hours ?? ""}
+              onChange={(e) => onChange({ hours: e.target.value === "" ? "" : Number(e.target.value) })}
+              className={INPUT}
+            />
           </Field>
           <Money label="Paid, including postage" value={deal.boughtFor} onChange={(boughtFor) => onChange({ boughtFor })} />
           <ExtraCosts costs={deal.extraCosts ?? []} onChange={(extraCosts) => onChange({ extraCosts })} />
