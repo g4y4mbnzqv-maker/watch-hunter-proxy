@@ -1,6 +1,29 @@
 # Watch Hunter
 
-Scans eBay UK auctions and Buy It Now listings for a watch brand and shows which ones you could resell at a profit.
+Finds eBay UK watches you could resell at a profit. You set up hunts for the watches you're after, and the app searches them all, prices each listing and puts the best first.
+
+## The app
+
+Four tabs, along the bottom on a phone and along the top on a bigger screen:
+
+- **Hunt** (`app/components/feed/`): your hunts run together into one feed, split into Deals, Worth checking, and Thin or a loss. Tap a card for the full details, bid limit, seller checks and fake checks.
+- **Saved:** your watchlist, followed sellers and wanted list.
+- **Sales:** the sales log.
+- **Tools:** Overview (the old Home dashboard), Brand scan (single brand, Top deals, hidden gems and sellers in Europe), Price from a photo, Check a listing, Job lots, Seiko caseback lookup and the Price index.
+
+### Hunts
+
+A hunt (`lib/hunts.js`) is a saved eBay search: words to search for, an optional price range, auctions or Buy It Now or both, a condition, and an optional "alert me under" price. The price range and condition are sent to eBay as filters (`price:[min..max]`, `conditions:{USED}`), so the 50 listings eBay returns are in your range. Without them, a search for a brand comes back full of £5 straps and spares ending in minutes.
+
+- Up to 12 hunts, synced between devices (`wh-hunts`).
+- Anyone without hunts starts with one per wanted-list model and one per Top deals brand, each from £30.
+- A hunt with "alert me under" is copied onto the wanted list, so the scheduled alert check looks for it.
+- Every filter that's on shows as a chip above the feed, with ✕ to turn it off, and listings it hides can be shown with the reason.
+
+### Fees
+
+- UK private sellers have paid no eBay selling fee since October 2024, so the default is now 0%. Settings saved with the old 13% default move to 0% once (`lib/fees.js`). A figure you typed yourself stays. Business sellers should set about 13%.
+- Buying from a UK private seller adds eBay's Buyer Protection fee, which the buyer pays: 10p, plus 7% of the price up to £20, 4% from £20 to £300 and 2% from £300 to £4,000. eBay reports each seller's account type, and the fee is counted in the profit and the bid limit for private sellers. Check eBay's help page if the bands change.
 
 ## Setup
 
@@ -24,9 +47,9 @@ Run the tests with `npm test`.
 
 It then opens full screen from its own icon.
 
-## Home dashboard
+## Overview
 
-The **Home** tab (`app/components/Dashboard.js`, `lib/dashboard.js`) brings the main figures onto one screen, each linking to its tab:
+The **Overview** tool (`app/components/Dashboard.js`, `lib/dashboard.js`) brings the main figures onto one screen, each linking to its tab:
 
 - **Monthly goal:** set "Monthly profit goal" in Settings and Home shows this month's profit against it, what's left and the daily pace needed.
 - **Recent alerts:** every alert the scheduled check sends is also kept for 7 days and listed on Home, so a missed or swiped-away notification isn't lost (`alert_inbox` table, `/api/alerts/inbox`).
@@ -47,7 +70,7 @@ The **Home** tab (`app/components/Dashboard.js`, `lib/dashboard.js`) brings the 
 - `lib/models.js` pulls a model reference (SKX007, 6139-6002, CA0695-84E and so on) out of each title. For each reference, the app looks up current Buy It Now listings in the same condition as the auction (new or pre-owned) and takes the median asking price. If fewer than 3 listings match the condition, it falls back to listings in any condition, and the card says which it used. A reference needs at least 3 matching listings to get an estimate. These lookups are cached for an hour.
 - Estimates match case details where the title gives them (`lib/caseDetails.js`): a 40mm watch is priced from listings within 2mm of 40mm, and solid gold or platinum only from the same metal (plated and gold-tone count as steel). If fewer than 3 listings match that closely, the model alone is used. The card says when size or metal was matched. This uses the same eBay searches, so it costs no extra calls.
 - Once the price index has history for a model, the card shows which way its asking prices have moved over about 30 days.
-- `lib/profit.js` turns that into a resale value, profit and the most you can bid. The defaults are a resale value of 85% of the median asking price, 13% selling fees, £5 postage to your buyer and a £30 target profit. You can change all of them under Settings.
+- `lib/profit.js` turns that into a resale value, profit and the most you can bid. The defaults are a resale value of 85% of the median asking price, no selling fee (UK private sellers pay none), £5 postage to your buyer and a £30 target profit. You can change all of them under Settings.
 - Each card also shows the profit if sold on Vinted instead, where UK sellers pay no fee and the buyer pays postage (the fee is adjustable in Settings in case that changes).
 - On auctions with room under your limit, "Snipe with Gixen" shows the eBay item number and your "Bid up to" figure with copy buttons, and a link to Gixen to paste them in. Nothing is sent to Gixen from the app.
 - `lib/wording.js` spots title phrases such as "untested", "sold as seen", "no returns", "needs a service" or "loses time", and the card shows a note to read the listing first.

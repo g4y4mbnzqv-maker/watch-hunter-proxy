@@ -5,14 +5,14 @@ export function Stat({ label, value, note, accent = false }) {
     <div
       className={`rounded-2xl px-4 py-3.5 ring-1 backdrop-blur ${
         accent
-          ? "bg-gradient-to-br from-emerald-400/15 to-teal-300/5 ring-emerald-400/25"
+          ? "bg-gradient-to-br from-lime-300/15 to-lime-200/5 ring-lime-300/25"
           : "bg-zinc-900/60 ring-white/5"
       }`}
     >
       <div className="text-[11px] font-medium uppercase tracking-widest text-zinc-400">{label}</div>
       <div
         className={`mt-1 text-3xl font-bold tracking-tight tabular-nums ${
-          accent ? "text-emerald-300" : "text-zinc-50"
+          accent ? "text-lime-300" : "text-zinc-50"
         }`}
       >
         {value}
@@ -51,7 +51,7 @@ export function EmptyState({ title, body, action, onAction }) {
 export function Hero() {
   return (
     <div className="mb-6 mt-2 sm:mt-6">
-      <h1 className="bg-gradient-to-br from-white via-white to-emerald-300 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-5xl">
+      <h1 className="bg-gradient-to-br from-white via-white to-lime-300 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-5xl">
         Find watches worth flipping
       </h1>
       <p className="mt-2 max-w-xl text-sm text-zinc-400 sm:text-base">
@@ -82,7 +82,7 @@ export function Intro() {
     <section className="grid gap-4 sm:grid-cols-3">
       {STEPS.map((step, index) => (
         <div key={step.title} className="rounded-3xl bg-zinc-900/60 p-5 ring-1 ring-white/5 backdrop-blur">
-          <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-300 text-sm font-bold text-emerald-950">
+          <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-lime-300 to-lime-200 text-sm font-bold text-lime-950">
             {index + 1}
           </div>
           <h2 className="text-sm font-medium text-zinc-100">{step.title}</h2>

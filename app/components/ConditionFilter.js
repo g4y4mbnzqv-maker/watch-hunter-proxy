@@ -28,7 +28,7 @@ export default function ConditionFilter({ selected, onChange, goodOrBetter }) {
             onClick={() => toggle(option.key)}
             className={`rounded-full px-3 py-1 text-xs ring-1 transition ${
               active
-                ? "bg-emerald-400/15 text-emerald-300 ring-emerald-400/40"
+                ? "bg-lime-300/15 text-lime-300 ring-lime-300/40"
                 : "text-zinc-500 ring-white/10 hover:text-zinc-300 hover:ring-white/20"
             }`}
           >
@@ -39,7 +39,7 @@ export default function ConditionFilter({ selected, onChange, goodOrBetter }) {
       <button
         type="button"
         onClick={() => onChange(isGoodOrBetter ? GRADES.map((option) => option.key) : goodOrBetter)}
-        className="rounded-full px-2 py-1 text-xs text-emerald-400 hover:text-emerald-300"
+        className="rounded-full px-2 py-1 text-xs text-lime-300 hover:text-lime-300"
       >
         {isGoodOrBetter ? "Show all conditions" : "Good or better only"}
       </button>

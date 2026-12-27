@@ -68,14 +68,14 @@ export default function SearchPanel({
           <input
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="w-full rounded-2xl bg-black/30 py-3.5 pl-11 pr-4 text-zinc-50 outline-none ring-1 ring-white/10 transition placeholder:text-zinc-500 focus:ring-2 focus:ring-emerald-400/70"
+            className="w-full rounded-2xl bg-black/30 py-3.5 pl-11 pr-4 text-zinc-50 outline-none ring-1 ring-white/10 transition placeholder:text-zinc-500 focus:ring-2 focus:ring-lime-300/70"
             placeholder="Brand or model, such as Seiko SKX007"
           />
         </div>
         <button
           type="submit"
           disabled={busy}
-          className="rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-300 px-6 py-3.5 font-semibold text-emerald-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-110 disabled:opacity-60"
+          className="rounded-2xl bg-gradient-to-r from-lime-300 to-lime-200 px-6 py-3.5 font-semibold text-lime-950 shadow-lg shadow-lime-400/20 transition hover:brightness-110 disabled:opacity-60"
         >
           {loading && !topProgress ? "Scanning…" : "Find deals"}
         </button>
@@ -84,7 +84,7 @@ export default function SearchPanel({
           onClick={onTopDeals}
           disabled={busy}
           title={`Scan ${topBrands.join(", ")} and show the best deals across all of them`}
-          className="rounded-2xl px-5 py-3.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/40 transition hover:bg-emerald-400/10 disabled:opacity-60"
+          className="rounded-2xl px-5 py-3.5 font-semibold text-lime-300 ring-1 ring-lime-300/40 transition hover:bg-lime-300/10 disabled:opacity-60"
         >
           {topProgress ? `Scanning ${topProgress.done}/${topProgress.total}…` : "Top deals"}
         </button>
@@ -130,7 +130,7 @@ export default function SearchPanel({
             aria-pressed={region === key}
             onClick={() => onRegionChange?.(key)}
             className={`rounded-full px-3 py-1 ring-1 ${
-              region === key ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
+              region === key ? "bg-lime-300/15 text-lime-200 ring-lime-300/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
             }`}
           >
             {label}
@@ -165,7 +165,7 @@ export default function SearchPanel({
             aria-pressed={gender === key}
             onClick={() => onGenderChange?.(key)}
             className={`rounded-full px-3 py-1 ring-1 ${
-              gender === key ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
+              gender === key ? "bg-lime-300/15 text-lime-200 ring-lime-300/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
             }`}
           >
             {label}
@@ -182,7 +182,7 @@ export default function SearchPanel({
             aria-pressed={movement === key}
             onClick={() => onMovementChange?.(key)}
             className={`rounded-full px-3 py-1 ring-1 ${
-              movement === key ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
+              movement === key ? "bg-lime-300/15 text-lime-200 ring-lime-300/40" : "text-zinc-400 ring-white/10 hover:text-zinc-200"
             }`}
           >
             {label}
@@ -226,7 +226,7 @@ function Checkbox({ checked, onChange, children }) {
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="accent-emerald-500"
+        className="accent-lime-400"
       />
       {children}
     </label>

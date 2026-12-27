@@ -51,9 +51,15 @@ export async function GET(req) {
 
     // Sellers in Germany, France and Ireland, costed for delivery to the UK
     const europe = searchParams.get("region") === "europe";
+    // A hunt's price range and condition
+    const range = {
+      minPrice: Number(searchParams.get("min")) || undefined,
+      maxPrice: Number(searchParams.get("max")) || undefined,
+      condition: searchParams.get("condition") || undefined,
+    };
     const { items: listings, stats } = europe
       ? await searchEurope(brand, { includeJunk, types })
-      : await searchListings(brand, { includeJunk, types });
+      : await searchListings(brand, { includeJunk, types, ...range });
     let limitReached = false;
     const comps = await getComparables(brand, listings, {
       onLimit: () => {

@@ -22,7 +22,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#09090b",
+  themeColor: "#080a0e",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -31,7 +31,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en-GB" className={`${roboto.variable} ${robotoMono.variable}`}>
-      <body className="min-h-screen bg-zinc-950 font-sans text-white antialiased">
+      <body className="min-h-screen bg-ink-950 font-sans text-white antialiased">
         {children}
       </body>
     </html>

@@ -1,7 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { photoGuide } from "@/lib/photoGuide";
-import { DEFAULT_SETTINGS } from "@/lib/profit";
+import { DEFAULT_SETTINGS as PRIVATE_DEFAULTS } from "@/lib/profit";
 import { POST } from "@/app/api/similar/upload/route";
+
+// Worked figures here assume a business seller paying eBay's 13% fee
+const DEFAULT_SETTINGS = { ...PRIVATE_DEFAULTS, sellingFeePercent: 13 };
 
 describe("photo price guide", () => {
   it("prices from the ticked matches, with the most to pay", () => {

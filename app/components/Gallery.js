@@ -103,7 +103,7 @@ export default function Gallery({ images, title, onClose }) {
               onClick={() => setIndex(thumb)}
               aria-label={`Show photo ${thumb + 1}`}
               className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg ring-2 transition ${
-                thumb === index ? "ring-emerald-400" : "opacity-60 ring-transparent hover:opacity-100"
+                thumb === index ? "ring-lime-300" : "opacity-60 ring-transparent hover:opacity-100"
               }`}
             >
               <img src={ebayImage(url, 140)} alt="" className="h-full w-full object-cover" />

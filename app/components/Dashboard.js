@@ -63,7 +63,7 @@ export default function Dashboard({ deals, settings, watchItems, wanted, usage, 
                 <span
                   aria-hidden="true"
                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
-                    step.done ? "bg-emerald-400 text-emerald-950" : "ring-1 ring-zinc-600"
+                    step.done ? "bg-lime-300 text-lime-950" : "ring-1 ring-zinc-600"
                   }`}
                 >
                   {step.done ? "✓" : ""}
@@ -169,14 +169,14 @@ export default function Dashboard({ deals, settings, watchItems, wanted, usage, 
       {(movers.rising.length > 0 || movers.falling.length > 0) && (
         <Card title="Price moves, last 30 days" action="Prices" onAction={() => onNavigate("index")}>
           <div className="grid gap-3 text-xs sm:grid-cols-2">
-            <Movers label="Rising" rows={movers.rising} tone="text-emerald-300" symbol="▲" />
+            <Movers label="Rising" rows={movers.rising} tone="text-lime-300" symbol="▲" />
             <Movers label="Falling" rows={movers.falling} tone="text-rose-300" symbol="▼" />
           </div>
         </Card>
       )}
 
       <p className="flex items-center gap-2 text-xs text-zinc-500">
-        <span className={`h-1.5 w-1.5 rounded-full ${sync === "on" ? "bg-emerald-400" : "bg-amber-400"}`} aria-hidden="true" />
+        <span className={`h-1.5 w-1.5 rounded-full ${sync === "on" ? "bg-lime-300" : "bg-amber-400"}`} aria-hidden="true" />
         {sync === "on" ? "Syncing across your devices." : "Saved in this browser only."} Deal alerts are{" "}
         {alerts.status === "on" ? "on" : "off"} for this device.
       </p>
@@ -188,7 +188,7 @@ export default function Dashboard({ deals, settings, watchItems, wanted, usage, 
 function GoalCard({ progress, profit, goal, onNavigate }) {
   if (!progress) {
     return (
-      <button type="button" onClick={() => onNavigate("settings")} className="text-left text-xs text-emerald-300 hover:text-emerald-200">
+      <button type="button" onClick={() => onNavigate("settings")} className="text-left text-xs text-lime-300 hover:text-lime-200">
         Set a monthly profit goal →
       </button>
     );
@@ -226,7 +226,7 @@ function Card({ title, action, onAction, children }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium text-zinc-100">{title}</h2>
         {action && (
-          <button type="button" onClick={onAction} className="text-xs font-medium text-emerald-300 hover:text-emerald-200">
+          <button type="button" onClick={onAction} className="text-xs font-medium text-lime-300 hover:text-lime-200">
             {action} →
           </button>
         )}
@@ -243,11 +243,11 @@ function Tile({ label, value, note, accent, warn, onClick }) {
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={`rounded-2xl px-4 py-3.5 text-left ring-1 transition ${
-        accent ? "bg-gradient-to-br from-emerald-400/15 to-teal-300/5 ring-emerald-400/25" : warn ? "bg-amber-400/10 ring-amber-400/25" : "bg-zinc-900/60 ring-white/5"
+        accent ? "bg-gradient-to-br from-lime-300/15 to-lime-200/5 ring-lime-300/25" : warn ? "bg-amber-400/10 ring-amber-400/25" : "bg-zinc-900/60 ring-white/5"
       } ${onClick ? "hover:ring-white/20" : ""}`}
     >
       <div className="text-[11px] font-medium uppercase tracking-widest text-zinc-400">{label}</div>
-      <div className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${accent ? "text-emerald-300" : "text-zinc-50"}`}>{value}</div>
+      <div className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${accent ? "text-lime-300" : "text-zinc-50"}`}>{value}</div>
       {note && <div className="mt-0.5 text-[11px] text-zinc-500">{note}</div>}
     </Tag>
   );

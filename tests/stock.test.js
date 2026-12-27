@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { breakEven, stockReminders } from "@/lib/stock";
-import { DEFAULT_SETTINGS } from "@/lib/profit";
+import { DEFAULT_SETTINGS as PRIVATE_DEFAULTS } from "@/lib/profit";
+
+// Worked figures here assume a business seller paying eBay's 13% fee
+const DEFAULT_SETTINGS = { ...PRIVATE_DEFAULTS, sellingFeePercent: 13 };
 
 const now = Date.parse("2026-11-30T12:00:00Z");
 const deal = (overrides) => ({ id: "1", boughtOn: "2026-11-01", boughtFor: 120, soldFor: "", ...overrides });

@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import AppHeader from "./components/AppHeader";
+import AppHeader, { BottomNav } from "./components/AppHeader";
+import HuntFeed from "./components/feed/HuntFeed";
+import Tools, { ToolHeader } from "./components/Tools";
+import { useHunts } from "./client/useHunts";
+import { applyFilters, ALL_GRADES } from "./client/filters";
+import { cleanHunts, starterHunts, wantedWithHunts } from "@/lib/hunts";
+import { withCurrentFees } from "@/lib/fees";
 import SearchPanel from "./components/SearchPanel";
 import Results from "./components/Results";
 import { LoadingPanel } from "./components/Placeholders";
@@ -37,16 +43,12 @@ import { HIDDEN_GEMS } from "./client/useScanner";
 import { cleanTopBrands } from "./client/topBrands";
 import { POPULAR } from "@/lib/brands";
 import { formatGbp } from "./components/format";
-import { MAX_FOLLOWED, followedSellers, sellerMark, withFollow, withSellerMark } from "@/lib/sellerNotes";
+import { MAX_FOLLOWED, followedSellers, withFollow, withSellerMark } from "@/lib/sellerNotes";
 import { buildTaste } from "@/lib/forYou";
-import { fitsGender } from "@/lib/caseDetails";
-import { fitsMovement } from "@/lib/movement";
 import { SellerNotesContext } from "./client/sellerNotes";
 import { DEFAULT_SETTINGS } from "@/lib/profit";
 import { modelKey } from "@/lib/models";
-import { GRADES } from "@/lib/condition";
 
-const ALL_GRADES = GRADES.map((option) => option.key);
 const ALL_LISTING_TYPES = LISTING_TYPES.map((option) => option.key);
 
 // Opening the watchlist refreshes it if the last refresh is older than this
@@ -54,7 +56,9 @@ const WATCHLIST_STALE_MS = 60_000;
 
 export default function Home() {
   const now = useNow(30_000);
-  const [mode, setMode] = useState("scan");
+  const [mode, setMode] = useState("hunt");
+  // The tool open under Tools, or null for the list of tools
+  const [tool, setTool] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
   const [view, setView] = useState("deals");
   const [sort, setSort] = useState("ending");
@@ -64,7 +68,8 @@ export default function Home() {
   const [scanId, setScanId] = useState(0);
 
   const [storedSettings, setSettings] = useStoredState("wh-settings", DEFAULT_SETTINGS, { sync: true });
-  const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...storedSettings }), [storedSettings]);
+  // Old settings with eBay's 13% default move to the 0% private sellers pay
+  const settings = useMemo(() => withCurrentFees(storedSettings, DEFAULT_SETTINGS), [storedSettings]);
   // Resale values typed for one listing, by item ID
   const [overrides, setOverrides] = useStoredState("wh-resale-overrides", {}, { sync: true });
   // Resale values typed for a model, by base reference or model name
@@ -114,6 +119,7 @@ export default function Home() {
     (item) => {
       setOpenDealId(logPurchase(item));
       setMode("deals");
+      setTool(null);
       window.scrollTo({ top: 0 });
     },
     [logPurchase]
@@ -263,33 +269,72 @@ export default function Home() {
   );
   const live = useMemo(() => analysed.filter((item) => isLive(item, now)), [analysed, now]);
 
-  const { shown, hidden, hiddenItems } = useMemo(() => {
-    const mark = (item) => sellerMark(sellerNotes, item.seller);
-    // A seller you trust is never hidden as risky
-    const isRisky = (item) => hideRisky && mark(item) !== "trust" && item.sellerCheck.level === "risky";
-    const overBudget = (item) => settings.maxBudget > 0 && item.totalCost > settings.maxBudget;
-    const counts = { avoided: 0, risky: 0, overBudget: 0, otherCondition: 0, notGuaranteed: 0, otherGender: 0, otherMovement: 0 };
-    const kept = [];
-    // Hidden listings with the reason, for "Show hidden"
-    const held = [];
-    const hide = (item, key, reason) => {
-      counts[key]++;
-      held.push({ ...item, hiddenReason: reason });
-    };
+  const filters = useMemo(
+    () => ({ sellerNotes, hideRisky, maxBudget: settings.maxBudget, grades, guaranteedOnly, gender, movement }),
+    [sellerNotes, hideRisky, settings.maxBudget, grades, guaranteedOnly, gender, movement]
+  );
+  const { shown, hidden, hiddenItems } = useMemo(() => applyFilters(live, filters), [live, filters]);
 
-    // Each hidden listing is counted once, under the first reason that applies
-    for (const item of live) {
-      if (mark(item) === "avoid") hide(item, "avoided", "from a seller you avoid");
-      else if (isRisky(item)) hide(item, "risky", "from a risky seller");
-      else if (overBudget(item)) hide(item, "overBudget", `over your ${formatGbp(settings.maxBudget)} limit`);
-      else if (!grades.includes(item.conditionCheck.grade)) hide(item, "otherCondition", "in a condition you've filtered out");
-      else if (guaranteedOnly && !item.authenticityGuarantee) hide(item, "notGuaranteed", "without Authenticity Guarantee");
-      else if (!fitsGender(item.title, gender)) hide(item, "otherGender", gender === "ladies" ? "not a ladies' watch" : "a ladies' watch");
-      else if (!fitsMovement(item.title, movement)) hide(item, "otherMovement", movement === "battery" ? "an automatic or hand-wound watch" : "a quartz, solar or kinetic watch");
-      else kept.push(item);
+  // Hunts: saved searches with a price range, run together into the feed.
+  // Anyone without any starts from their wanted list and brands.
+  const [storedHunts, setStoredHunts] = useStoredState("wh-hunts", null, { sync: true });
+  const hunts = useMemo(
+    () => (Array.isArray(storedHunts) ? cleanHunts(storedHunts) : starterHunts({ wanted, topBrands })),
+    [storedHunts, wanted, topBrands]
+  );
+  const setHunts = useCallback(
+    (next) => {
+      const clean = cleanHunts(next);
+      setStoredHunts(clean);
+      // A hunt's "alert me under" goes on the wanted list the alert check reads
+      setWanted((current) => wantedWithHunts(current, clean));
+    },
+    [setStoredHunts, setWanted]
+  );
+  const huntRunner = useHunts({
+    onLimitHit: usage.markLimitHit,
+    onRan: () => {
+      usage.refreshUsage();
+      refreshTrends();
+    },
+  });
+  const huntLive = useMemo(
+    () => withTrends(analyseAll(huntRunner.results, settings, resaleOverride), trends).filter((item) => isLive(item, now)),
+    [huntRunner.results, settings, resaleOverride, trends, now]
+  );
+  const huntFiltered = useMemo(() => applyFilters(huntLive, filters), [huntLive, filters]);
+  const FILTER_SETTERS = {
+    gender: [setGender, "all"],
+    movement: [setMovement, "all"],
+    grades: [setGrades, ALL_GRADES],
+    guaranteedOnly: [setGuaranteedOnly, false],
+    hideRisky: [setHideRisky, false],
+  };
+  const onFilterChange = (key, value) => {
+    if (key === "maxBudget") {
+      setSettings({ ...settings, maxBudget: 0 });
+      return;
     }
-    return { shown: kept, hidden: counts, hiddenItems: held };
-  }, [live, hideRisky, settings.maxBudget, grades, guaranteedOnly, sellerNotes, gender, movement]);
+    const [set, fallback] = FILTER_SETTERS[key] ?? [];
+    set?.(value ?? fallback);
+  };
+  const clearFilters = () => {
+    setGender("all");
+    setMovement("all");
+    setGrades(ALL_GRADES);
+    setGuaranteedOnly(false);
+  };
+  const go = (target) => {
+    if (target === "settings") setShowSettings(true);
+    else if (target === "scan" || target === "index") {
+      setMode("tools");
+      setTool(target);
+    } else {
+      setMode(target);
+      setTool(null);
+    }
+    window.scrollTo({ top: 0 });
+  };
 
   const { watchlist } = watch;
   // Models worth having prices for with no signal: your stock, saves,
@@ -327,13 +372,13 @@ export default function Home() {
 
   return (
     <SellerNotesContext.Provider value={sellerNotesValue}>
-    <main className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pb-16">
       {/* Soft glow behind the top of the page */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(16,185,129,0.20),transparent)]" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_-15%,rgba(190,242,100,0.10),transparent)]" />
 
       <AppHeader
         mode={mode}
-        onModeChange={setMode}
+        onModeChange={go}
         watchCount={watch.items.length}
         usage={usage.usage}
         showSettings={showSettings}
@@ -350,7 +395,29 @@ export default function Home() {
         </div>
       )}
 
-      {mode === "home" && (
+      {mode === "hunt" && (
+        <HuntFeed
+          hunts={hunts}
+          onHuntsChange={setHunts}
+          runner={huntRunner}
+          shown={huntFiltered.shown}
+          hiddenItems={huntFiltered.hiddenItems}
+          filters={filters}
+          onFilterChange={onFilterChange}
+          onClearFilters={clearFilters}
+          now={now}
+          paused={usage.limitPaused}
+          isSaved={isSaved}
+          onToggleSave={watch.toggleSave}
+          onSetResale={setResale}
+          onLogPurchase={onLogPurchase}
+        />
+      )}
+
+      {mode === "tools" && !tool && <Tools onOpen={setTool} />}
+      {mode === "tools" && tool && <ToolHeader tool={tool} onBack={() => setTool(null)} />}
+
+      {mode === "tools" && tool === "overview" && (
         <Dashboard
           deals={dealBook.deals}
           settings={settings}
@@ -360,11 +427,7 @@ export default function Home() {
           models={indexModels}
           scan={lastScan}
           now={now}
-          onNavigate={(target) => {
-            if (target === "settings") setShowSettings(true);
-            else setMode(target);
-            window.scrollTo({ top: 0 });
-          }}
+          onNavigate={go}
         />
       )}
 
@@ -375,7 +438,7 @@ export default function Home() {
           now={now}
           paused={usage.limitPaused}
           onSetResale={setResale}
-          onFindDeals={() => setMode("scan")}
+          onFindDeals={() => go("hunt")}
           onLogPurchase={onLogPurchase}
           wanted={wanted}
           onWantedChange={setWanted}
@@ -393,13 +456,17 @@ export default function Home() {
           models={indexModels}
           sharedLink={sharedLink}
           onSharedLinkUsed={() => setSharedLink(null)}
-          onFindDeals={() => setMode("scan")}
+          onFindDeals={() => go("hunt")}
         />
       )}
 
-      {mode === "index" && <PriceIndex />}
+      {mode === "tools" && tool === "index" && <PriceIndex />}
+      {mode === "tools" && tool === "photo" && <PhotoPricer settings={settings} onBought={onLogPurchase} />}
+      {mode === "tools" && tool === "joblots" && <JobLots settings={settings} onBought={onLogPurchase} onLimitHit={usage.markLimitHit} />}
+      {mode === "tools" && tool === "check" && <ListingCheck settings={settings} onBought={onLogPurchase} offlineTitles={offlineTitles} />}
+      {mode === "tools" && tool === "seiko" && <SerialDecoder />}
 
-      {mode === "scan" && (
+      {mode === "tools" && tool === "scan" && (
         <>
           {!hasScanned && !scanner.scannedBrand && !scanner.loading && <Hero />}
 
@@ -431,10 +498,6 @@ export default function Home() {
             onGradesChange={setGrades}
           />
 
-          {!scanner.loading && <PhotoPricer settings={settings} onBought={onLogPurchase} />}
-          {!scanner.loading && <JobLots settings={settings} onBought={onLogPurchase} onLimitHit={usage.markLimitHit} />}
-          {!scanner.loading && <ListingCheck settings={settings} onBought={onLogPurchase} offlineTitles={offlineTitles} />}
-          {!scanner.loading && <SerialDecoder />}
 
           {scanner.error && <Notice tone="rose">{scanner.error}</Notice>}
 
@@ -506,6 +569,7 @@ export default function Home() {
         </>
       )}
     </main>
+    <BottomNav mode={mode} onModeChange={go} watchCount={watch.items.length} />
     </SellerNotesContext.Provider>
   );
 }

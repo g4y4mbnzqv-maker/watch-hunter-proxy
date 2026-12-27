@@ -39,7 +39,7 @@ export default function JobLots({ settings, onBought, onLimitHit }) {
   }, [state, settings]);
 
   return (
-    <details className="mb-6 rounded-2xl bg-zinc-900/60 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
+    <details open className="mb-6 rounded-2xl bg-ink-800/80 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
       <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-zinc-200">
         Job lots
         <span className="ml-2 text-xs font-normal text-zinc-500">bundles of watches sold as one</span>
@@ -82,7 +82,7 @@ function LotRow({ lot, onBought }) {
   const left = auction && lot.endTime ? formatTimeLeft(lot.endTime, Date.now()) : null;
   const model = lot.modelRef || lot.modelName;
   return (
-    <li className={`flex gap-3 rounded-xl bg-black/30 p-2.5 ring-1 ${lot.cover?.covers ? "ring-emerald-400/40" : "ring-white/10"}`}>
+    <li className={`flex gap-3 rounded-xl bg-black/30 p-2.5 ring-1 ${lot.cover?.covers ? "ring-lime-300/40" : "ring-white/10"}`}>
       {lot.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={lot.image} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
@@ -109,7 +109,7 @@ function LotRow({ lot, onBought }) {
         {(lot.brands.length > 0 || lot.spares) && (
           <div className="mt-1 flex flex-wrap gap-1">
             {lot.brands.map((brand) => (
-              <span key={brand} className="rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-emerald-300">
+              <span key={brand} className="rounded-md bg-lime-300/15 px-1.5 py-0.5 text-lime-300">
                 {brand}
               </span>
             ))}
@@ -117,7 +117,7 @@ function LotRow({ lot, onBought }) {
           </div>
         )}
         {model && lot.cover && (
-          <p className={`mt-1 ${lot.cover.covers ? "text-emerald-300" : "text-zinc-400"}`}>
+          <p className={`mt-1 ${lot.cover.covers ? "text-lime-300" : "text-zinc-400"}`}>
             {lot.cover.covers
               ? `The ${model} alone would sell for about ${formatGbp(lot.cover.resale)}, covering the lot.`
               : `The ${model} would sell for about ${formatGbp(lot.cover.resale)}.`}
@@ -133,7 +133,7 @@ function LotRow({ lot, onBought }) {
               // A lot's figures aren't one watch's, so they stay out of the
               // sales log's check on your expected sale price
               onClick={() => onBought({ ...lot, comps: null, resale: null })}
-              className="text-emerald-300 hover:text-emerald-200"
+              className="text-lime-300 hover:text-lime-200"
             >
               I bought it
             </button>

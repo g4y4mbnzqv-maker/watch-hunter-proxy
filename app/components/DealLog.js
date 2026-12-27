@@ -140,7 +140,7 @@ export default function DealLog({ dealBook, settings, onSettingsChange, openId, 
       <p className="mt-6 text-xs text-zinc-500">
         Your sales log is saved in this browser, and synced to your other devices when syncing is on. Download the
         CSV now and then as a backup, and for your tax records.{" "}
-        <button type="button" onClick={onFindDeals} className="text-emerald-300 hover:text-emerald-200">
+        <button type="button" onClick={onFindDeals} className="text-lime-300 hover:text-lime-200">
           Find more deals
         </button>
       </p>
@@ -206,7 +206,7 @@ function LinkAdder({ deals, settings, logPurchase, onOpen, sharedLink, onSharedL
     add(sharedLink);
   }, [sharedLink]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tones = { good: "text-emerald-300", info: "text-zinc-300", bad: "text-rose-300" };
+  const tones = { good: "text-lime-300", info: "text-zinc-300", bad: "text-rose-300" };
 
   return (
     <form
@@ -347,7 +347,7 @@ function SourcePanel({ deals, settings }) {
                   {row.inStock > 0 && <span className="text-zinc-500"> · {row.inStock} in stock</span>}
                 </td>
                 <td className="py-1.5 pr-2 text-right">{row.sold}</td>
-                <td className={`py-1.5 pr-2 text-right ${row.profit > 0 ? "text-emerald-300" : row.profit < 0 ? "text-rose-300" : ""}`}>
+                <td className={`py-1.5 pr-2 text-right ${row.profit > 0 ? "text-lime-300" : row.profit < 0 ? "text-rose-300" : ""}`}>
                   {row.sold ? formatGbp(row.profit) : "–"}
                 </td>
                 <td className="py-1.5 pr-2 text-right">{row.average === null ? "–" : formatGbp(row.average)}</td>
@@ -383,7 +383,7 @@ function ReviewPanel({ review }) {
         <div className="mt-3 space-y-1 border-t border-white/5 pt-3 text-xs text-zinc-400">
           {best && (
             <p>
-              <span className="text-emerald-300">Best brand:</span> {best.brand}, {formatGbp(best.average)} a watch across{" "}
+              <span className="text-lime-300">Best brand:</span> {best.brand}, {formatGbp(best.average)} a watch across{" "}
               {best.count} sales{best.days !== null && `, ${best.days} days to sell`}.
             </p>
           )}
@@ -400,7 +400,7 @@ function ReviewPanel({ review }) {
         <div className="mt-3 space-y-1 border-t border-white/5 pt-3 text-xs text-zinc-400">
           {movers.rising.length > 0 && (
             <p>
-              <span className="text-emerald-300">▲ Rising:</span>{" "}
+              <span className="text-lime-300">▲ Rising:</span>{" "}
               {movers.rising.map((model) => `${model.label} ${model.change.percent}%`).join(", ")}
             </p>
           )}
@@ -423,7 +423,7 @@ function Period({ label, period }) {
       <div className="mb-1 text-[11px] uppercase tracking-widest text-zinc-500">{label}</div>
       <p>
         Sold {period.sold}, profit{" "}
-        <span className={`font-semibold tabular-nums ${period.profit >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
+        <span className={`font-semibold tabular-nums ${period.profit >= 0 ? "text-lime-300" : "text-rose-300"}`}>
           {formatGbp(period.profit)}
         </span>
       </p>
@@ -477,7 +477,7 @@ function PhotoChecklist({ photos, onChange }) {
                     type="checkbox"
                     checked={Boolean(photos[key])}
                     onChange={(e) => onChange({ ...photos, [key]: e.target.checked })}
-                    className="accent-emerald-500"
+                    className="accent-lime-400"
                   />
                   {label}
                 </label>
@@ -520,7 +520,7 @@ function TaxPanel({ deals, settings }) {
       <p>
         {summary.sales} {summary.sales === 1 ? "sale" : "sales"}, takings{" "}
         <span className="tabular-nums text-zinc-200">{formatGbp(summary.takings)}</span>, profit{" "}
-        <span className={`tabular-nums ${summary.profit >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{formatGbp(summary.profit)}</span>.
+        <span className={`tabular-nums ${summary.profit >= 0 ? "text-lime-300" : "text-rose-300"}`}>{formatGbp(summary.profit)}</span>.
       </p>
       <div className="mt-2">
         <div className="mb-1 flex justify-between">
@@ -530,7 +530,7 @@ function TaxPanel({ deals, settings }) {
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
-          <div className={`h-full rounded-full ${summary.overAllowance ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${share}%` }} />
+          <div className={`h-full rounded-full ${summary.overAllowance ? "bg-amber-400" : "bg-lime-300"}`} style={{ width: `${share}%` }} />
         </div>
         <p className="mt-1 text-[11px] text-zinc-500">
           {summary.overAllowance
@@ -609,7 +609,7 @@ function StockValue({ deals, settings }) {
           type="button"
           onClick={value}
           disabled={state?.loading}
-          className="rounded-full px-3 py-1 font-medium text-emerald-300 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10 disabled:opacity-50"
+          className="rounded-full px-3 py-1 font-medium text-lime-300 ring-1 ring-lime-300/40 hover:bg-lime-300/10 disabled:opacity-50"
         >
           {state?.loading ? "Checking…" : state?.rows ? "Check again" : `Value ${unsold.length} unsold`}
         </button>
@@ -623,7 +623,7 @@ function StockValue({ deals, settings }) {
               <>
                 Worth about <strong className="tabular-nums text-zinc-50">{formatGbp(worth)}</strong> against{" "}
                 {formatGbp(paid)} spent:{" "}
-                <span className={worth - paid >= 0 ? "text-emerald-300" : "text-rose-300"}>
+                <span className={worth - paid >= 0 ? "text-lime-300" : "text-rose-300"}>
                   {worth - paid >= 0 ? "+" : ""}
                   {formatGbp(worth - paid)}
                 </span>{" "}
@@ -928,7 +928,7 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
             {sold ? ` · sold ${formatGbp(Number(deal.soldFor))}${days !== null ? ` after ${days} ${days === 1 ? "day" : "days"}` : ""}` : " · in stock"}
           </div>
         </div>
-        <div className={`text-right text-sm font-semibold tabular-nums ${profit === null || Math.round(profit) === 0 ? "text-zinc-500" : profit > 0 ? "text-emerald-300" : "text-rose-300"}`}>
+        <div className={`text-right text-sm font-semibold tabular-nums ${profit === null || Math.round(profit) === 0 ? "text-zinc-500" : profit > 0 ? "text-lime-300" : "text-rose-300"}`}>
           {profit === null ? "Unsold" : Math.round(profit) === 0 ? "£0" : `${profit > 0 ? "+" : ""}${formatGbp(profit)}`}
         </div>
       </button>
@@ -1105,7 +1105,7 @@ function ExtraCosts({ costs, onChange }) {
 }
 
 const INPUT =
-  "w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400/50";
+  "w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300/50";
 
 function Field({ label, wide, hint, children }) {
   return (

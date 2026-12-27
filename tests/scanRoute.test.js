@@ -33,6 +33,13 @@ describe("scan route", () => {
     expect(searches).toHaveLength(1);
   });
 
+  it("asks eBay for a hunt's price range and condition", async () => {
+    const searches = fakeEbay();
+    await GET(new Request("http://localhost/api/scan?brand=Seiko%20hunt%20test&types=AUCTION&min=40&max=250&condition=used"));
+    const filters = searches.map((url) => url.searchParams.get("filter"));
+    expect(filters.some((filter) => filter.includes("price:[40..250],priceCurrency:GBP") && filter.includes("conditions:{USED}"))).toBe(true);
+  });
+
   it("turns away very long searches", async () => {
     fakeEbay();
     const res = await GET(new Request(`http://localhost/api/scan?brand=${"a".repeat(150)}`));

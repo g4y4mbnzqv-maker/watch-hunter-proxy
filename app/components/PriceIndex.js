@@ -86,7 +86,7 @@ export default function PriceIndex() {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter by model or brand"
-          className="min-w-0 flex-1 rounded-full bg-black/30 px-4 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-emerald-400/60"
+          className="min-w-0 flex-1 rounded-full bg-black/30 px-4 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-lime-300/60"
         />
         <select
           value={sort}
@@ -141,7 +141,7 @@ function Change({ change }) {
   const flat = change.percent === 0;
   return (
     <div
-      className={`text-[11px] tabular-nums ${flat ? "text-zinc-400" : up ? "text-emerald-300" : "text-rose-300"}`}
+      className={`text-[11px] tabular-nums ${flat ? "text-zinc-400" : up ? "text-lime-300" : "text-rose-300"}`}
       title={`Since ${change.since}`}
     >
       <span aria-hidden="true">{flat ? "■" : up ? "▲" : "▼"}</span> {Math.abs(change.percent)}%

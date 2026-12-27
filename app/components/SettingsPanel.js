@@ -29,7 +29,7 @@ const FIELDS = [
     key: "sellingFeePercent",
     label: "Selling fees",
     suffix: "%",
-    help: "Your eBay final value fee. Check what your account pays.",
+    help: "eBay's fee when you sell. UK private sellers pay 0%. A business account pays about 13%. Buying from a private seller adds eBay's Buyer Protection fee, which the app counts for you.",
   },
   {
     key: "vintedFeePercent",
@@ -110,7 +110,7 @@ export default function SettingsPanel({ settings, onChange }) {
 
 const SYNC_TEXT = {
   checking: { dot: "bg-zinc-500", text: "Checking whether your data syncs…" },
-  on: { dot: "bg-emerald-400", text: "Your watchlist, settings and sales log sync across your devices." },
+  on: { dot: "bg-lime-300", text: "Your watchlist, settings and sales log sync across your devices." },
   "no-passcode": {
     dot: "bg-amber-400",
     text: "Saved in this browser only. Set APP_PASSCODE in Vercel to sync across devices, so nobody else can see your data.",
@@ -246,7 +246,7 @@ function FieldGrid({ fields, settings, onChange }) {
                   [field.key]: Math.max(parseFloat(e.target.value) || 0, 0),
                 })
               }
-              className={`w-full rounded-xl bg-black/30 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400 ${
+              className={`w-full rounded-xl bg-black/30 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300 ${
                 field.prefix ? "pl-7 pr-3" : "pl-3 pr-8"
               }`}
             />

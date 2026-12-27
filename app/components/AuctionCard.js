@@ -16,9 +16,9 @@ import { MOVEMENT_LABELS, movementOf } from "@/lib/movement";
 
 const STATUS_STYLES = {
   deal: {
-    glow: "ring-emerald-400/40 shadow-[0_0_40px_-12px_rgba(16,185,129,0.45)]",
-    profit: "text-emerald-300",
-    chip: "bg-emerald-400 text-emerald-950",
+    glow: "ring-lime-300/40 shadow-[0_0_40px_-12px_rgba(16,185,129,0.45)]",
+    profit: "text-lime-300",
+    chip: "bg-lime-300 text-lime-950",
     label: "Deal",
   },
   thin: {
@@ -48,7 +48,7 @@ const STATUS_STYLES = {
 };
 
 const SELLER_STYLES = {
-  trusted: { dot: "bg-emerald-400", text: "text-zinc-400" },
+  trusted: { dot: "bg-lime-300", text: "text-zinc-400" },
   caution: { dot: "bg-amber-400", text: "text-amber-300" },
   risky: { dot: "bg-rose-500", text: "text-rose-300" },
 };
@@ -141,7 +141,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           title={saved ? "Remove from watchlist" : "Save to watchlist"}
           className={`absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full ring-1 backdrop-blur transition ${
             saved
-              ? "bg-emerald-400 text-emerald-950 ring-emerald-300"
+              ? "bg-lime-300 text-lime-950 ring-lime-300"
               : "bg-zinc-950/60 text-zinc-100 ring-white/15 hover:bg-zinc-900"
           }`}
         >
@@ -210,6 +210,13 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           </p>
         )}
 
+        {item.buyerFee > 0 && (
+          <p className="-mt-1.5 text-[11px] text-zinc-500">
+            Private seller, so eBay adds about {formatGbp(item.buyerFee, { pence: true })} Buyer Protection on top. The profit
+            and bid limit allow for it.
+          </p>
+        )}
+
         {!ended && item.vintedProfit !== undefined && item.profit !== null && item.status !== "check" && (
           <VintedLine item={item} />
         )}
@@ -248,7 +255,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 py-2.5 text-center text-sm font-semibold text-emerald-950 shadow-lg shadow-emerald-500/10 transition hover:brightness-110"
+            className="flex-1 rounded-xl bg-gradient-to-r from-lime-300 to-lime-200 py-2.5 text-center text-sm font-semibold text-lime-950 shadow-lg shadow-lime-400/10 transition hover:brightness-110"
           >
             {ended ? "View on eBay" : isBuyItNow ? "Buy on eBay" : "Bid on eBay"}
           </a>
@@ -258,7 +265,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           <button
             type="button"
             onClick={() => onLogPurchase(item)}
-            className="-mt-1 self-start text-xs font-medium text-emerald-300 hover:text-emerald-200"
+            className="-mt-1 self-start text-xs font-medium text-lime-300 hover:text-lime-200"
           >
             I bought this: add to my sales log
           </button>
@@ -307,7 +314,7 @@ function Chip({ children, tone, mono }) {
     <span
       className={`rounded-md px-1.5 py-0.5 ${mono ? "font-mono" : ""} ${
         tone === "emerald"
-          ? "bg-emerald-400/15 text-emerald-300"
+          ? "bg-lime-300/15 text-lime-300"
           : tone === "sky"
           ? "bg-sky-400/15 text-sky-300"
           : "bg-white/5 text-zinc-300"
@@ -393,7 +400,7 @@ function OverlookedNote({ reasons }) {
 function SoldNote({ sold }) {
   const condition = CONDITION_NAMES[sold.condition];
   return (
-    <p className="-mt-1 text-[11px] leading-relaxed text-emerald-200/80">
+    <p className="-mt-1 text-[11px] leading-relaxed text-lime-200/80">
       Sold for about <span className="tabular-nums text-zinc-100">{formatGbp(sold.median)}</span> in {sold.count} recent{" "}
       {condition ? `${condition} ` : ""}auctions ({formatGbp(sold.low)} to {formatGbp(sold.high)}). These are bids seen in the last
       hour, so the final prices were often a little higher.
@@ -520,7 +527,7 @@ function VintedLine({ item }) {
     <p className="-mt-1 flex items-baseline justify-between gap-2 text-xs text-zinc-400">
       <span>
         Sold on Vinted:{" "}
-        <span className={`font-semibold tabular-nums ${item.vintedProfit > 0 ? "text-emerald-300" : "text-rose-300"}`}>
+        <span className={`font-semibold tabular-nums ${item.vintedProfit > 0 ? "text-lime-300" : "text-rose-300"}`}>
           {item.vintedProfit > 0 ? "+" : ""}
           {formatGbp(item.vintedProfit)}
         </span>
@@ -536,7 +543,7 @@ function TrendLine({ trend }) {
   const up = trend.percent > 0;
   const since = new Date(`${trend.since}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   return (
-    <p className={`-mt-2 text-[11px] ${steady ? "text-zinc-500" : up ? "text-emerald-300" : "text-rose-300"}`}>
+    <p className={`-mt-2 text-[11px] ${steady ? "text-zinc-500" : up ? "text-lime-300" : "text-rose-300"}`}>
       {steady ? "Asking prices steady" : `${up ? "▲" : "▼"} Asking prices ${up ? "up" : "down"} ${Math.abs(trend.percent)}%`} since{" "}
       {since}
     </p>
@@ -548,7 +555,7 @@ function FakeChecks({ item }) {
   return (
     <>
       {item.authenticityGuarantee && (
-        <div className="flex items-center gap-2 rounded-xl bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 ring-1 ring-emerald-400/20">
+        <div className="flex items-center gap-2 rounded-xl bg-lime-300/10 px-3 py-2 text-xs text-lime-200 ring-1 ring-lime-300/20">
           <ShieldIcon />
           <span>
             <span className="font-semibold">Authenticity Guarantee.</span> eBay's experts check it before it reaches you.
@@ -608,7 +615,7 @@ function SellerMarks({ seller }) {
   );
   return (
     <div className="mt-1 flex items-center gap-1.5 text-[11px]">
-      {mark === "trust" && <span className="text-emerald-300">You trust this seller.</span>}
+      {mark === "trust" && <span className="text-lime-300">You trust this seller.</span>}
       {mark === "avoid" && <span className="text-rose-300">You avoid this seller.</span>}
       <span className="ml-auto flex gap-1.5">
         <button
@@ -623,7 +630,7 @@ function SellerMarks({ seller }) {
         >
           {following ? "Following" : "Follow"}
         </button>
-        {button("trust", mark === "trust" ? "Trusted" : "Trust", "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40")}
+        {button("trust", mark === "trust" ? "Trusted" : "Trust", "bg-lime-300/15 text-lime-200 ring-lime-300/40")}
         {button("avoid", mark === "avoid" ? "Avoided" : "Avoid", "bg-rose-400/15 text-rose-200 ring-rose-400/40")}
       </span>
     </div>
@@ -697,14 +704,14 @@ function BidHeadroom({ item }) {
           Bid up to <span className="font-semibold text-zinc-50">{formatGbp(item.maxBid)}</span>
           {item.budgetCapped && <span className="text-zinc-500"> · your spending limit</span>}
         </span>
-        <span className={headroom > 0 ? "text-emerald-300" : "text-rose-300"}>
+        <span className={headroom > 0 ? "text-lime-300" : "text-rose-300"}>
           {headroom > 0 ? `${formatGbp(headroom)} headroom` : "Already past your limit"}
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
         <div
           className={`h-full rounded-full ${
-            headroom > 0 ? "bg-gradient-to-r from-emerald-400 to-teal-300" : "bg-rose-500"
+            headroom > 0 ? "bg-gradient-to-r from-lime-300 to-lime-200" : "bg-rose-500"
           }`}
           style={{ width: `${used}%` }}
         />
@@ -919,11 +926,11 @@ function ResaleEditor({ item, onSetResale }) {
             inputMode="decimal"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="w-full rounded-lg bg-zinc-800 py-1.5 pl-7 pr-2 text-sm text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-emerald-400"
+            className="w-full rounded-lg bg-zinc-800 py-1.5 pl-7 pr-2 text-sm text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-lime-300"
             placeholder="Resale value"
           />
         </div>
-        <button type="submit" className="rounded-lg bg-emerald-400 px-3 text-sm font-semibold text-emerald-950">
+        <button type="submit" className="rounded-lg bg-lime-300 px-3 text-sm font-semibold text-lime-950">
           Save
         </button>
         {custom && (

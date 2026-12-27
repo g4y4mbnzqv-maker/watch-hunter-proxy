@@ -48,7 +48,7 @@ export default function Watchlist({ watch, items = watch.items, now, paused, onS
             aria-pressed={watch.alertsOn}
             className={`rounded-full px-3.5 py-2 text-sm font-medium ring-1 transition ${
               watch.alertsOn
-                ? "bg-emerald-400/15 text-emerald-300 ring-emerald-400/40"
+                ? "bg-lime-300/15 text-lime-300 ring-lime-300/40"
                 : "text-zinc-300 ring-white/10 hover:bg-white/5"
             }`}
           >
