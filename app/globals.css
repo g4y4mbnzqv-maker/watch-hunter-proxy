@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Pop-up panels: dvh is the screen you can see, so on an iPhone the bottom
+   of a panel isn't hidden behind Safari's toolbar. Older browsers use vh. */
+.sheet-panel {
+  max-height: 92vh;
+  max-height: 92dvh;
+}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ebayImage } from "@/lib/images";
+import { useLayer } from "../client/layers";
 
 // A swipe shorter than this counts as a tap
 const SWIPE_PX = 40;
@@ -15,23 +16,19 @@ export default function Gallery({ images, title, onClose }) {
 
   const go = (step) => setIndex((current) => (current + step + count) % count);
 
+  // Keeps the page still behind the viewer; Escape closes it
+  useLayer(onClose);
+
   useEffect(() => {
     function onKey(e) {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     }
     window.addEventListener("keydown", onKey);
-    // Stop the page scrolling behind the viewer
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
+    return () => window.removeEventListener("keydown", onKey);
     // go only changes with count, which is fixed while open
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onClose, count]);
+  }, [count]);
 
   // Rendered at the top of the page so card effects can't clip it
   return createPortal(
