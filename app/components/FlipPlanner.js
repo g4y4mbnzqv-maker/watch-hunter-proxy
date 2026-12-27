@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { flipPlans } from "@/lib/flipPlan";
+import { flipPlans, stockValue } from "@/lib/flipPlan";
 import { indexModel } from "@/lib/indexKey";
 import { extractModelRef } from "@/lib/models";
 import { extractModelName } from "@/lib/nicknames";
@@ -34,8 +34,26 @@ export default function FlipPlanner({ deals, settings, onOpenSales }) {
     return <p className="rounded-2xl bg-ink-800 p-5 text-sm text-zinc-400 ring-1 ring-white/[0.06]">Nothing in stock. Watches you log as bought show up here with a plan.</p>;
   }
 
+  const value = stockValue(plans, settings);
+
   return (
     <div className="space-y-3">
+      <section className="rounded-2xl bg-ink-800 p-4 ring-1 ring-white/[0.06]">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Stock value today</h3>
+        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <Figure label="Paid" value={formatGbp(value.paid)} />
+          <Figure label="Worth now" value={value.valued ? formatGbp(value.worth) : "–"} strong />
+          <Figure label={value.gain >= 0 ? "Gain" : "Loss"} value={value.valued ? formatGbp(Math.abs(value.gain)) : "–"} />
+        </dl>
+        <p className="mt-2 text-xs text-zinc-500">
+          {value.valued
+            ? `Today's eBay asking prices at your ${settings.resalePercent}% Expected sale price, for ${value.valued} of ${value.count} ${
+                value.count === 1 ? "watch" : "watches"
+              }. The gain compares those against what you paid for them.`
+            : "None of your stock is in the price index yet, so it can't be valued."}
+          {value.valued > 0 && value.valued < value.count && " The rest aren't in the price index yet."}
+        </p>
+      </section>
       {plans[0].when && (
         <p className="text-sm text-zinc-400">
           Auctions in your price index have done best ending on <span className="text-zinc-100">{plans[0].when}</span>.

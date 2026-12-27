@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { runPool } from "./listings";
 import { readJson } from "./readJson";
 import { huntParams } from "@/lib/hunts";
+import { trackListings } from "@/lib/relist";
 
 // Hunts searched at once, to stay gentle on the eBay API
 const CONCURRENCY = 2;
@@ -28,6 +29,20 @@ function writeSeen(list) {
     window.localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-MAX_SEEN)));
   } catch {
     // Storage full or blocked: listings just won't be marked new
+  }
+}
+
+// Listings seen before, by seller and title, to spot relisted watches
+const RELIST_KEY = "wh-relist";
+
+function markRelisted(items, now) {
+  try {
+    const history = JSON.parse(window.localStorage.getItem(RELIST_KEY)) ?? {};
+    const tracked = trackListings(history, items, now);
+    window.localStorage.setItem(RELIST_KEY, JSON.stringify(tracked.history));
+    return items.map((item) => (tracked.relisted[item.itemId] ? { ...item, relisted: tracked.relisted[item.itemId] } : item));
+  } catch {
+    return items;
   }
 }
 
@@ -104,8 +119,11 @@ export function useHunts({ onLimitHit, onRan }) {
     // everything would be
     const seenList = readSeen();
     const seen = new Set(seenList);
-    const combined = [...found.values()].map((item) => ({ ...item, isNew: seen.size > 0 && !seen.has(item.itemId) }));
     const now = Date.now();
+    const combined = markRelisted(
+      [...found.values()].map((item) => ({ ...item, isNew: seen.size > 0 && !seen.has(item.itemId) })),
+      now
+    );
     // A run where every hunt failed keeps the last results on screen
     if (failed.length < active.length) {
       setResults(combined);

@@ -47,7 +47,25 @@ const FIELDS = [
     key: "extraCosts",
     label: "Extra costs per watch",
     prefix: "£",
-    help: "Battery, service, cleaning or a new strap.",
+    help: "Spent on every watch, such as cleaning or a new strap.",
+  },
+  {
+    key: "batteryCost",
+    label: "Battery, when needed",
+    prefix: "£",
+    help: "Taken off the profit when a listing says it needs a battery.",
+  },
+  {
+    key: "serviceCost",
+    label: "Service, when needed",
+    prefix: "£",
+    help: "Taken off the profit when a listing says it needs a service, has stopped or runs fast or slow.",
+  },
+  {
+    key: "crystalCost",
+    label: "Crystal, when needed",
+    prefix: "£",
+    help: "Taken off the profit when a listing mentions a cracked, chipped or scratched crystal or glass.",
   },
   {
     key: "monthlyGoal",
