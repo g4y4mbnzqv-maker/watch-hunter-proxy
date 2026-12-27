@@ -73,3 +73,28 @@ describe("hunts", () => {
     expect(sections.rest).toHaveLength(1);
   });
 });
+
+describe("best deal ending soon", () => {
+  const now = Date.parse("2026-12-27T20:00:00Z");
+  const at = (minutes) => new Date(now + minutes * 60_000).toISOString();
+  const items = [
+    { itemId: "a", listingType: "AUCTION", endTime: at(8), profit: 40, status: "deal" },
+    { itemId: "b", listingType: "AUCTION", endTime: at(4), profit: 75, status: "thin" },
+    { itemId: "c", listingType: "AUCTION", endTime: at(5), profit: 200, status: "check" },
+    { itemId: "d", listingType: "AUCTION", endTime: at(15), profit: 300, status: "deal" },
+    { itemId: "e", listingType: "BUY_IT_NOW", endTime: null, profit: 500, status: "deal" },
+    { itemId: "f", listingType: "AUCTION", endTime: at(-1), profit: 400, status: "deal" },
+    { itemId: "g", listingType: "AUCTION", endTime: at(2), profit: null, status: "unknown" },
+  ];
+
+  it("picks the most profitable auction ending within 10 minutes", async () => {
+    const { bestEndingDeal } = await import("@/lib/hunts");
+    expect(bestEndingDeal(items, now)).toEqual({ item: items[1], others: 1 });
+    expect(bestEndingDeal(items.slice(3), now)).toBeNull();
+  });
+
+  it("finds the next auction to end", async () => {
+    const { nextEnding } = await import("@/lib/hunts");
+    expect(nextEnding(items, now).itemId).toBe("g");
+  });
+});
