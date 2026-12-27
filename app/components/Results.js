@@ -113,7 +113,7 @@ export default function Results({
             type="button"
             onClick={() => setShowHidden((current) => !current)}
             aria-pressed={showHidden}
-            className="text-xs font-medium text-emerald-300 hover:text-emerald-200"
+            className="text-xs font-medium text-lime-300 hover:text-lime-200"
           >
             {showHidden
               ? `Hide the ${hiddenItems.length} filtered out again`

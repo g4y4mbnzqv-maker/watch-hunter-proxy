@@ -7,7 +7,7 @@ import { fetchPrices } from "../client/priceCheck";
 import { formatGbp } from "./format";
 
 const INPUT =
-  "w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400/50";
+  "w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300/50";
 
 // When a Seiko was made, from the caseback. Works offline; nothing is sent.
 export default function SerialDecoder() {
@@ -17,7 +17,7 @@ export default function SerialDecoder() {
   const model = seikoModel(reference);
 
   return (
-    <details className="mb-6 rounded-2xl bg-zinc-900/60 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
+    <details open className="mb-6 rounded-2xl bg-ink-800/80 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
       <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-zinc-200">
         Seiko caseback lookup
         <span className="ml-2 text-xs font-normal text-zinc-500">model, year made and price</span>
@@ -119,14 +119,14 @@ function ModelCard({ model }) {
   }
 
   return (
-    <div role="status" className="rounded-xl bg-emerald-400/5 p-3 text-xs ring-1 ring-emerald-400/20">
+    <div role="status" className="rounded-xl bg-lime-300/5 p-3 text-xs ring-1 ring-lime-300/20">
       <p className="text-sm text-zinc-100">
         {model.ref} is the Seiko <strong>{model.name}</strong>
       </p>
       <p className="mt-0.5 text-zinc-400">{model.kind[0].toUpperCase() + model.kind.slice(1)}.</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         {!prices?.loading && (
-          <button type="button" onClick={check} className="rounded-full px-3 py-1 font-semibold text-emerald-200 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10">
+          <button type="button" onClick={check} className="rounded-full px-3 py-1 font-semibold text-lime-200 ring-1 ring-lime-300/40 hover:bg-lime-300/10">
             {prices ? "Check again" : "Today's prices"}
           </button>
         )}

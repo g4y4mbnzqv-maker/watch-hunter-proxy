@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { analyse, DEFAULT_SETTINGS, roughEstimateReasons } from "@/lib/profit";
+import { analyse, DEFAULT_SETTINGS as PRIVATE_DEFAULTS, roughEstimateReasons } from "@/lib/profit";
+
+// Worked figures here assume a business seller paying eBay's 13% fee
+const DEFAULT_SETTINGS = { ...PRIVATE_DEFAULTS, sellingFeePercent: 13 };
 
 const item = { currentBid: 80, postage: 6, comps: { median: 200, count: 8 } };
 

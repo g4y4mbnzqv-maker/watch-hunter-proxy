@@ -13,7 +13,7 @@ export default function UsageMeter({ usage }) {
       ? { bar: "bg-rose-500", text: "text-rose-300" }
       : share >= WARN_AT
       ? { bar: "bg-amber-400", text: "text-amber-300" }
-      : { bar: "bg-emerald-500", text: "text-zinc-400" };
+      : { bar: "bg-lime-400", text: "text-zinc-400" };
 
   const resetTime = usage.reset
     ? new Date(usage.reset).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })

@@ -112,7 +112,7 @@ export default function PhotoPricer({ settings, onBought }) {
   const nameGuide = byName?.stats ? photoGuide([byName.stats.median], settings) : null;
 
   return (
-    <details className="mb-6 rounded-2xl bg-zinc-900/60 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
+    <details open className="mb-6 rounded-2xl bg-ink-800/80 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
       <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-zinc-200">
         Price a watch from a photo
         <span className="ml-2 text-xs font-normal text-zinc-500">car boot, shop, friend's drawer…</span>
@@ -168,7 +168,7 @@ export default function PhotoPricer({ settings, onBought }) {
                   <li key={match.itemId}>
                     <label
                       className={`flex h-full cursor-pointer flex-col overflow-hidden rounded-xl ring-1 ${
-                        ticked.has(match.itemId) ? "ring-emerald-400/70" : "ring-white/10"
+                        ticked.has(match.itemId) ? "ring-lime-300/70" : "ring-white/10"
                       }`}
                     >
                       <span className="relative block aspect-square bg-zinc-800">
@@ -210,7 +210,7 @@ export default function PhotoPricer({ settings, onBought }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Seiko SKX007"
-                className="w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400/50"
+                className="w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300/50"
               />
             </label>
             <div className="flex flex-wrap gap-2">
@@ -304,7 +304,7 @@ function BoughtIt({ onBought }) {
   const amount = Number(paid);
   return (
     <form
-      className="flex flex-wrap items-end gap-2 rounded-xl bg-emerald-400/5 p-3 ring-1 ring-emerald-400/20"
+      className="flex flex-wrap items-end gap-2 rounded-xl bg-lime-300/5 p-3 ring-1 ring-lime-300/20"
       onSubmit={(e) => {
         e.preventDefault();
         if (amount > 0) onBought(amount);
@@ -321,7 +321,7 @@ function BoughtIt({ onBought }) {
             step="0.01"
             value={paid}
             onChange={(e) => setPaid(e.target.value)}
-            className="w-full rounded-xl bg-black/30 py-2 pl-7 pr-3 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400/50"
+            className="w-full rounded-xl bg-black/30 py-2 pl-7 pr-3 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300/50"
           />
         </span>
       </label>
@@ -339,7 +339,7 @@ function PriceLines({ guide, settings }) {
         Likely to sell for about <strong className="tabular-nums text-zinc-100">{formatGbp(guide.resale)}</strong>
         <span className="text-zinc-500"> ({settings.resalePercent}% of asking)</span>
       </p>
-      <p className="mt-1 text-emerald-300">
+      <p className="mt-1 text-lime-300">
         Pay no more than <strong className="tabular-nums">{formatGbp(guide.maxPay)}</strong> to make your{" "}
         {formatGbp(settings.minProfit)} target after fees and postage
       </p>

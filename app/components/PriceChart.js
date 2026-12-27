@@ -106,7 +106,7 @@ export default function PriceChart({ asking, closes }) {
 
       <div
         ref={box}
-        className="relative touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+        className="relative touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-lime-300/60"
         tabIndex={0}
         role="img"
         aria-label={`Price history over ${days.length} days. Use the arrow keys to step through days.`}

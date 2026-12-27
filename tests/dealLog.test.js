@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { dealFees, dealProfit, daysToSell, saleRatio, summarise, toCsv } from "@/lib/dealLog";
-import { DEFAULT_SETTINGS } from "@/lib/profit";
+import { DEFAULT_SETTINGS as PRIVATE_DEFAULTS } from "@/lib/profit";
+
+// Worked figures here assume a business seller paying eBay's 13% fee
+const DEFAULT_SETTINGS = { ...PRIVATE_DEFAULTS, sellingFeePercent: 13 };
 
 const settings = DEFAULT_SETTINGS;
 const deal = (overrides) => ({

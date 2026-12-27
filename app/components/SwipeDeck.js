@@ -190,7 +190,7 @@ export default function SwipeDeck({ items, now, isSaved, onToggleSave, onSetResa
           }}
         >
           <AuctionCard item={top} now={now} saved={isSaved(top.itemId)} onToggleSave={onToggleSave} onSetResale={onSetResale} />
-          <Stamp show={lean > 0} strength={lean} className="left-4 -rotate-12 text-emerald-300 ring-emerald-300">
+          <Stamp show={lean > 0} strength={lean} className="left-4 -rotate-12 text-lime-300 ring-lime-300">
             Save
           </Stamp>
           <Stamp show={lean < 0} strength={-lean} className="right-4 rotate-12 text-rose-300 ring-rose-300">
@@ -211,7 +211,7 @@ export default function SwipeDeck({ items, now, isSaved, onToggleSave, onSetResa
         >
           <UndoIcon />
         </RoundButton>
-        <RoundButton label="Save to watchlist" onClick={() => decide("save")} className="h-14 w-14 text-emerald-300 ring-emerald-400/40 hover:bg-emerald-500/10">
+        <RoundButton label="Save to watchlist" onClick={() => decide("save")} className="h-14 w-14 text-lime-300 ring-lime-300/40 hover:bg-lime-400/10">
           <BookmarkIcon />
         </RoundButton>
       </div>

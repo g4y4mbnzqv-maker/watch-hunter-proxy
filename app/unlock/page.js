@@ -48,7 +48,7 @@ export default function Unlock() {
           autoComplete="current-password"
           value={passcode}
           onChange={(e) => setPasscode(e.target.value)}
-          className="mt-5 w-full rounded-xl bg-zinc-800 px-4 py-3 text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-emerald-500"
+          className="mt-5 w-full rounded-xl bg-zinc-800 px-4 py-3 text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-lime-400"
           placeholder="Passcode"
         />
 
@@ -57,7 +57,7 @@ export default function Unlock() {
         <button
           type="submit"
           disabled={checking || !passcode}
-          className="mt-5 w-full rounded-xl bg-emerald-500 py-3 font-medium text-emerald-950 transition hover:bg-emerald-400 disabled:opacity-60"
+          className="mt-5 w-full rounded-xl bg-lime-400 py-3 font-medium text-lime-950 transition hover:bg-lime-300 disabled:opacity-60"
         >
           {checking ? "Checking…" : "Unlock"}
         </button>

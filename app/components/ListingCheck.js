@@ -10,14 +10,14 @@ import { extractModelRef } from "@/lib/models";
 import { extractModelName } from "@/lib/nicknames";
 
 const VERDICTS = {
-  deal: { label: "Deal", tone: "bg-emerald-400 text-emerald-950" },
+  deal: { label: "Deal", tone: "bg-lime-300 text-lime-950" },
   thin: { label: "Thin margin", tone: "bg-amber-300 text-amber-950" },
   check: { label: "Check value", tone: "bg-amber-300 text-amber-950" },
   loss: { label: "Loss", tone: "bg-rose-400 text-rose-950" },
 };
 
 const INPUT =
-  "w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-emerald-400/50";
+  "w-full rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300/50";
 
 // Values a watch seen on Vinted, Facebook, Gumtree or anywhere else against
 // today's eBay asking prices, with the same profit sums and fake checks as a
@@ -63,7 +63,7 @@ export default function ListingCheck({ settings, onBought, offlineTitles = [] })
   const overBudget = result && settings.maxBudget > 0 && result.totalCost > settings.maxBudget;
 
   return (
-    <details className="mb-6 rounded-2xl bg-zinc-900/60 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
+    <details open className="mb-6 rounded-2xl bg-ink-800/80 ring-1 ring-white/5 [&_summary::-webkit-details-marker]:hidden">
       <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-zinc-200">
         Check a watch from another site
         <span className="ml-2 text-xs font-normal text-zinc-500">Vinted, Facebook, Gumtree…</span>
@@ -164,7 +164,7 @@ export default function ListingCheck({ settings, onBought, offlineTitles = [] })
                       resale: result.status === "unknown" ? null : result.resale,
                     })
                   }
-                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10"
+                  className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-lime-200 ring-1 ring-lime-300/40 hover:bg-lime-300/10"
                 >
                   I bought it
                 </button>
@@ -210,12 +210,12 @@ function OfflinePrices({ titles }) {
         type="button"
         onClick={save}
         disabled={Boolean(state?.progress) || !titles.length}
-        className="mt-2 rounded-full px-3 py-1 font-semibold text-emerald-200 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10 disabled:opacity-50"
+        className="mt-2 rounded-full px-3 py-1 font-semibold text-lime-200 ring-1 ring-lime-300/40 hover:bg-lime-300/10 disabled:opacity-50"
       >
         {state?.progress ? `Saving ${state.progress.done} of ${state.progress.total}…` : "Save prices now"}
       </button>
       {state?.result && (
-        <p className="mt-1 text-emerald-300">
+        <p className="mt-1 text-lime-300">
           Checked {state.result.checked} {state.result.checked === 1 ? "model" : "models"}, {state.result.priced} with enough listings to price.
         </p>
       )}

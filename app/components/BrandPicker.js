@@ -58,7 +58,7 @@ export default function BrandPicker({ selected, disabled, onPick, topBrands, onT
             type="button"
             onClick={() => setShowAll((open) => !open)}
             aria-expanded={showAll}
-            className="rounded-full px-3 py-1 text-xs font-medium text-emerald-300 hover:text-emerald-200"
+            className="rounded-full px-3 py-1 text-xs font-medium text-lime-300 hover:text-lime-200"
           >
             {showAll ? "Fewer brands" : "All brands"}
           </button>
@@ -93,7 +93,7 @@ export default function BrandPicker({ selected, disabled, onPick, topBrands, onT
       <div
         data-drop-zone="tray"
         className={`rounded-2xl border border-dashed p-3 transition ${
-          drag?.over === "tray" ? "border-emerald-400/70 bg-emerald-400/5" : "border-white/15"
+          drag?.over === "tray" ? "border-lime-300/70 bg-lime-300/5" : "border-white/15"
         }`}
       >
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -115,7 +115,7 @@ export default function BrandPicker({ selected, disabled, onPick, topBrands, onT
         <div className="flex min-h-9 flex-wrap gap-2">
           {trayItems.map((name, index) =>
             name === null ? (
-              <span key="drop-here" className="rounded-full border border-dashed border-emerald-400/70 px-3 py-1 text-xs text-emerald-300">
+              <span key="drop-here" className="rounded-full border border-dashed border-lime-300/70 px-3 py-1 text-xs text-lime-300">
                 {drag.brand}
               </span>
             ) : (
@@ -136,7 +136,7 @@ export default function BrandPicker({ selected, disabled, onPick, topBrands, onT
             setEditing(false);
             onTopDeals();
           }}
-          className="mt-3 w-full rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 py-2.5 text-sm font-semibold text-emerald-950 transition hover:brightness-110 disabled:opacity-60"
+          className="mt-3 w-full rounded-xl bg-gradient-to-r from-lime-300 to-lime-200 py-2.5 text-sm font-semibold text-lime-950 transition hover:brightness-110 disabled:opacity-60"
         >
           Save and find deals
         </button>
@@ -154,7 +154,7 @@ export default function BrandPicker({ selected, disabled, onPick, topBrands, onT
       {drag?.active && (
         <span
           aria-hidden="true"
-          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-950 shadow-xl ring-2 ring-emerald-400"
+          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white px-3 py-1 text-xs font-medium text-zinc-950 shadow-xl ring-2 ring-lime-300"
           style={{ left: drag.x, top: drag.y }}
         >
           {drag.brand}
@@ -192,7 +192,7 @@ function CustomBrand({ topBrands, onTopBrandsChange, disabled }) {
         disabled={disabled}
         placeholder="Another brand"
         aria-label="Add another brand to Top deals"
-        className="min-w-0 flex-1 rounded-full bg-black/30 px-3 py-1.5 text-xs text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-emerald-400/50 disabled:opacity-50"
+        className="min-w-0 flex-1 rounded-full bg-black/30 px-3 py-1.5 text-xs text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-lime-300/50 disabled:opacity-50"
       />
       <button
         type="submit"
@@ -225,7 +225,7 @@ function BrandChip({ name, selected, disabled, editing, inTop, dragging, trayInd
         active
           ? "bg-white text-zinc-950 ring-white"
           : editing && inTop
-          ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/40"
+          ? "bg-lime-300/15 text-lime-200 ring-lime-300/40"
           : "text-zinc-300 ring-white/10 hover:bg-white/5 hover:ring-white/20"
       }`}
     >

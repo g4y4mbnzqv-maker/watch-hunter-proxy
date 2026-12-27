@@ -45,7 +45,7 @@ export default function WantedList({ wanted, onChange, now, paused }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Model, such as Seiko SKX007"
               aria-label="Model you want"
-              className="min-w-0 flex-[2] rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-emerald-400/50"
+              className="min-w-0 flex-[2] rounded-xl bg-black/30 px-3 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-lime-300/50"
             />
             <div className="relative min-w-[6rem] flex-1">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">£</span>
@@ -57,7 +57,7 @@ export default function WantedList({ wanted, onChange, now, paused }) {
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="Max"
                 aria-label="Most you'd pay"
-                className="w-full rounded-xl bg-black/30 py-2 pl-7 pr-3 text-sm text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-emerald-400/50"
+                className="w-full rounded-xl bg-black/30 py-2 pl-7 pr-3 text-sm text-zinc-100 outline-none ring-1 ring-white/10 placeholder:text-zinc-500 focus:ring-lime-300/50"
               />
             </div>
             <button
@@ -120,7 +120,7 @@ function WantedRow({ want, now, paused, onRemove }) {
           type="button"
           onClick={searchNow}
           disabled={paused || state?.loading}
-          className="rounded-full px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-400/40 hover:bg-emerald-400/10 disabled:opacity-50"
+          className="rounded-full px-3 py-1 text-xs font-medium text-lime-300 ring-1 ring-lime-300/40 hover:bg-lime-300/10 disabled:opacity-50"
         >
           {state?.loading ? "Searching…" : "Search now"}
         </button>
@@ -144,7 +144,7 @@ function WantedRow({ want, now, paused, onRemove }) {
                     {item.title}
                   </a>
                   <span className="shrink-0 tabular-nums text-zinc-400">
-                    <span className="font-semibold text-emerald-300">{formatGbp(item.totalCost)}</span>
+                    <span className="font-semibold text-lime-300">{formatGbp(item.totalCost)}</span>
                     {item.listingType === "BUY_IT_NOW" ? " · Buy It Now" : ` · ${formatTimeLeft(item.endTime, now)} left`}
                   </span>
                 </li>
