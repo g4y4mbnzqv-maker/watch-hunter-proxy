@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FeedCard from "./FeedCard";
 import Sheet from "./Sheet";
 import HuntEditor from "./HuntEditor";
@@ -9,11 +9,15 @@ import AuctionCard from "../AuctionCard";
 import SwipeDeck from "../SwipeDeck";
 import AlertStrip from "./AlertStrip";
 import ModelHistory from "./ModelHistory";
-import { feedSections, rankFeed } from "@/lib/hunts";
+import { BEST_DEAL_MINUTES, bestEndingDeal, feedSections, nextEnding, rankFeed } from "@/lib/hunts";
+import { formatGbp, formatTimeLeft } from "../format";
 import { useStoredState } from "../../client/hooks";
 import { activeFilters } from "../../client/filters";
 
 const PAGE = 24;
+// Results newer than this are used as they are for Best deal; older ones
+// are run again first, since bids move fast near the end
+const FRESH_MS = 2 * 60_000;
 // Listings you've opened, remembered so they fade on later runs
 const MAX_OPENED = 1000;
 
@@ -46,6 +50,9 @@ export default function HuntFeed({
   const [layout, setLayout] = useStoredState("wh-feed-layout", "cards");
   const [newOnly, setNewOnly] = useState(false);
   const openedSet = useMemo(() => new Set(opened), [opened]);
+  // Best deal: waiting on a fresh run, then the pick or why there's none
+  const [bestPending, setBestPending] = useState(false);
+  const [best, setBest] = useState(null);
   const setOpenId = (id) => {
     setOpenIdState(id);
     if (id && !openedSet.has(id)) setOpened((list) => [...list.filter((entry) => entry !== id), id].slice(-MAX_OPENED));
@@ -61,6 +68,38 @@ export default function HuntFeed({
   const chips = activeFilters(filters);
   const open = openId ? pool.find((item) => item.itemId === openId) ?? [...shown, ...hiddenItems].find((item) => item.itemId === openId) : null;
   const activeHunts = hunts.filter((hunt) => !hunt.paused);
+
+  function pickBest() {
+    const at = Date.now();
+    const found = bestEndingDeal(shown, at);
+    if (found) {
+      setBest({ itemId: found.item.itemId, others: found.others });
+      setOpenId(found.item.itemId);
+      return;
+    }
+    const next = nextEnding(shown, at);
+    setBest({
+      none: true,
+      message: next
+        ? `No auction ending in the next ${BEST_DEAL_MINUTES} minutes makes a profit. The next to end is in ${formatTimeLeft(next.endTime, at)}: ${next.title}.`
+        : `No auctions in your hunts end in the next ${BEST_DEAL_MINUTES} minutes.`,
+    });
+  }
+
+  function findBest() {
+    setBest(null);
+    if (runner.ranAt && Date.now() - runner.ranAt < FRESH_MS) return pickBest();
+    setBestPending(true);
+    runner.run(hunts);
+  }
+
+  // Once the fresh run is in, pick from it
+  useEffect(() => {
+    if (!bestPending || runner.running) return;
+    setBestPending(false);
+    pickBest();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bestPending, runner.running]);
   const hasRun = Boolean(runner.ranAt);
 
   return (
@@ -77,7 +116,16 @@ export default function HuntFeed({
                 : `${activeHunts.length} ${activeHunts.length === 1 ? "hunt" : "hunts"} ready to run`}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={runner.running || paused || !activeHunts.length}
+              onClick={findBest}
+              title={`The most profitable auction ending in the next ${BEST_DEAL_MINUTES} minutes`}
+              className="rounded-xl bg-amber-300 px-4 py-2.5 text-sm font-semibold text-amber-950 shadow-lg shadow-amber-300/10 hover:bg-amber-200 disabled:opacity-50"
+            >
+              {bestPending ? "Finding…" : `Best deal · ${BEST_DEAL_MINUTES} min`}
+            </button>
             <button type="button" onClick={() => setEditing(true)} className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-200 ring-1 ring-white/15 hover:bg-white/5">
               Edit hunts
             </button>
@@ -97,6 +145,15 @@ export default function HuntFeed({
           </div>
         )}
       </section>
+
+      {best?.none && (
+        <p className="mb-5 flex items-start justify-between gap-3 rounded-2xl bg-amber-300/10 p-4 text-sm text-amber-100 ring-1 ring-amber-300/30">
+          <span>{best.message}</span>
+          <button type="button" onClick={() => setBest(null)} aria-label="Dismiss" className="text-amber-200/70 hover:text-amber-100">
+            ✕
+          </button>
+        </p>
+      )}
 
       <AlertStrip now={now} />
 
@@ -203,8 +260,22 @@ export default function HuntFeed({
         </Sheet>
       )}
       {open && (
-        <Sheet title="Listing" wide onClose={() => setOpenId(null)}>
+        <Sheet
+          title={best?.itemId === open.itemId ? "Best deal" : "Listing"}
+          wide
+          onClose={() => {
+            setOpenId(null);
+            setBest(null);
+          }}
+        >
           <div className="pb-2">
+            {best?.itemId === open.itemId && (
+              <p className="mb-3 rounded-2xl bg-amber-300/10 p-3 text-sm text-amber-100 ring-1 ring-amber-300/30">
+                The biggest profit at the current bid among auctions ending in the next {BEST_DEAL_MINUTES} minutes: {formatGbp(open.profit)}, ends in{" "}
+                {formatTimeLeft(open.endTime, now)}.
+                {best.others > 0 && ` ${best.others} more profitable ${best.others === 1 ? "auction ends" : "auctions end"} in that time.`} Bids rise near the end, so stay under Bid up to.
+              </p>
+            )}
             <AuctionCard item={open} now={now} saved={isSaved(open.itemId)} onToggleSave={onToggleSave} onSetResale={onSetResale} onLogPurchase={onLogPurchase} />
             <ModelHistory item={open} />
           </div>
