@@ -210,7 +210,7 @@ function LinkAdder({ deals, settings, logPurchase, onOpen, sharedLink, onSharedL
 
   return (
     <form
-      className="mb-6 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/5"
+      className="mb-6 rounded-2xl bg-ink-800/80 p-4 ring-1 ring-white/5"
       onSubmit={(e) => {
         e.preventDefault();
         add(text);
@@ -251,7 +251,7 @@ function LinkAdder({ deals, settings, logPurchase, onOpen, sharedLink, onSharedL
 function RatioPanel({ ratio, settings, onSettingsChange }) {
   if (ratio.percent === null) {
     return (
-      <div className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-sm text-zinc-400 ring-1 ring-white/5">
+      <div className="mb-6 rounded-2xl bg-ink-800/80 p-4 text-sm text-zinc-400 ring-1 ring-white/5">
         After {MIN_SALES_FOR_RATIO} sales of watches the app had an estimate for, this shows what yours really sell for
         compared with eBay asking prices, so you can set "Expected sale price" from real results.
         {ratio.count > 0 && ` ${ratio.count} so far.`}
@@ -325,7 +325,7 @@ function SourcePanel({ deals, settings }) {
   if (!rows.some((row) => row.sold > 0)) return null;
   const unset = rows.find((row) => row.source === "");
   return (
-    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+    <section className="mb-6 rounded-2xl bg-ink-800/80 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
       <h2 className="mb-2 text-sm font-medium text-zinc-100">Where your best buys come from</h2>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[22rem] text-left">
@@ -373,7 +373,7 @@ function ReviewPanel({ review }) {
   const anything = week.sold || week.bought || month.sold || month.bought || best || movers.rising.length || movers.falling.length;
   if (!anything) return null;
   return (
-    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/5">
+    <section className="mb-6 rounded-2xl bg-ink-800/80 p-4 ring-1 ring-white/5">
       <h2 className="mb-3 text-sm font-medium text-zinc-100">Review</h2>
       <div className="grid gap-3 text-xs text-zinc-400 sm:grid-cols-2">
         <Period label="Last 7 days" period={week} />
@@ -515,7 +515,7 @@ function TaxPanel({ deals, settings }) {
   const siteName = (key) => PLATFORMS.find((platform) => platform.key === key)?.label ?? "Elsewhere";
 
   return (
-    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+    <section className="mb-6 rounded-2xl bg-ink-800/80 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
       <h2 className="mb-2 text-sm font-medium text-zinc-100">Tax year {summary.year.label}</h2>
       <p>
         {summary.sales} {summary.sales === 1 ? "sale" : "sales"}, takings{" "}
@@ -602,7 +602,7 @@ function StockValue({ deals, settings }) {
   const paid = priced.reduce((total, row) => total + dealCost(row.deal), 0);
 
   return (
-    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+    <section className="mb-6 rounded-2xl bg-ink-800/80 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-medium text-zinc-100">Stock value</h2>
         <button
@@ -913,12 +913,12 @@ function DealRow({ deal, deals, settings, open, onToggle, onChange, onRemove }) 
   const days = daysToSell(deal);
 
   return (
-    <li className="overflow-hidden rounded-2xl bg-zinc-900/60 ring-1 ring-white/5">
+    <li className="overflow-hidden rounded-2xl bg-ink-800/80 ring-1 ring-white/5">
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 p-3 text-left">
         {deal.image ? (
           <img src={deal.image} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
         ) : (
-          <div className="h-12 w-12 shrink-0 rounded-xl bg-zinc-800" />
+          <div className="h-12 w-12 shrink-0 rounded-xl bg-ink-700" />
         )}
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm text-zinc-100">{deal.title || "Untitled watch"}</div>

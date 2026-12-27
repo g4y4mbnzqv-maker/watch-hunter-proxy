@@ -159,7 +159,7 @@ export default function Results({
           <select
             value={sort}
             onChange={(e) => onSortChange(e.target.value)}
-            className="rounded-full bg-zinc-900/80 px-3.5 py-1.5 text-sm text-zinc-200 outline-none ring-1 ring-white/10"
+            className="rounded-full bg-ink-800/80 px-3.5 py-1.5 text-sm text-zinc-200 outline-none ring-1 ring-white/10"
           >
             {SORTS.map((option) => (
               <option key={option.key} value={option.key}>

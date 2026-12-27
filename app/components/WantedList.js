@@ -23,7 +23,7 @@ export default function WantedList({ wanted, onChange, now, paused }) {
   }
 
   return (
-    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/5">
+    <section className="mb-6 rounded-2xl bg-ink-800/80 p-4 ring-1 ring-white/5">
       <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} className="flex w-full items-center justify-between text-left">
         <span className="text-sm font-medium text-zinc-100">
           Wanted list <span className="ml-1 text-xs font-normal text-zinc-500">{list.length ? `${list.length} models` : "nothing yet"}</span>

@@ -2,6 +2,7 @@
 
 import { memo } from "react";
 import { formatGbp, formatTimeLeft, hoursLeft } from "../format";
+import { overnightEnd } from "@/lib/overlooked";
 
 const STATUS = {
   deal: { label: "Deal", chip: "bg-lime-300 text-lime-950", profit: "text-lime-300" },
@@ -13,14 +14,20 @@ const STATUS = {
 
 // One listing in the feed: photo, price, time left and the profit, with the
 // full details a tap away
-function FeedCard({ item, now, saved, onToggleSave, onOpen, huntNames }) {
+function FeedCard({ item, now, saved, opened, onToggleSave, onOpen, huntNames }) {
   const style = STATUS[item.status] ?? STATUS.unknown;
   const isBuyItNow = item.listingType === "BUY_IT_NOW";
   const hours = hoursLeft(item.endTime, now);
-  const urgent = !isBuyItNow && hours < 1;
+  // Saved listings stay after they end or sell
+  const ended = item.ended || (!isBuyItNow && hours <= 0);
+  const urgent = !isBuyItNow && !ended && hours < 1;
+  // Ends while most bidders sleep
+  const overnight = !isBuyItNow && overnightEnd(item.endTime);
+  // Other reasons fewer buyers may spot it: one photo, short title, typo
+  const overlooked = (item.overlooked ?? []).filter((reason) => !reason.startsWith("it ends at"));
 
   return (
-    <article className="group relative flex min-w-0 gap-3 rounded-2xl bg-ink-800/80 p-2.5 ring-1 ring-white/[0.06] transition hover:ring-white/15 sm:flex-col sm:p-0">
+    <article className={`group relative flex min-w-0 gap-3 rounded-2xl bg-ink-800/80 ${opened && !item.isNew ? "opacity-60 hover:opacity-100" : ""} p-2.5 ring-1 ring-white/[0.06] transition hover:ring-white/15 sm:flex-col sm:p-0`}>
       {item.hiddenReason && (
         <p className="absolute -top-2 left-3 z-10 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-semibold text-amber-950">
           Hidden: {item.hiddenReason}
@@ -38,8 +45,8 @@ function FeedCard({ item, now, saved, onToggleSave, onOpen, huntNames }) {
         ) : (
           <span className="flex h-full items-center justify-center text-xs text-zinc-500">No photo</span>
         )}
-        <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${style.chip}`}>
-          {style.label}
+        <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${ended ? "bg-zinc-700 text-zinc-200" : style.chip}`}>
+          {ended ? "Ended" : style.label}
         </span>
       </button>
 
@@ -48,10 +55,22 @@ function FeedCard({ item, now, saved, onToggleSave, onOpen, huntNames }) {
           <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-zinc-100">{item.title}</h3>
         </button>
 
+        {(item.isNew || overnight || overlooked.length > 0) && (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {item.isNew && <Badge className="bg-sky-400/15 text-sky-200 ring-sky-400/30">New</Badge>}
+            {overnight && <Badge className="bg-violet-400/15 text-violet-200 ring-violet-400/30" title="Fewer people bid overnight">Ends {overnight}</Badge>}
+            {overlooked.length > 0 && (
+              <Badge className="bg-amber-400/10 text-amber-200 ring-amber-400/30" title={`Fewer buyers may spot it: ${overlooked.join(", ")}`}>
+                Easy to miss
+              </Badge>
+            )}
+          </div>
+        )}
+
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
           <span className="font-semibold tabular-nums text-zinc-100">{formatGbp(item.totalCost)}</span>
           <span>{isBuyItNow ? (item.bestOffer ? "Buy It Now · offers" : "Buy It Now") : `${item.bidCount} ${item.bidCount === 1 ? "bid" : "bids"}`}</span>
-          {!isBuyItNow && (
+          {!isBuyItNow && !ended && (
             <span className={urgent ? "font-semibold text-amber-300" : ""}>{formatTimeLeft(item.endTime, now)}</span>
           )}
         </div>
@@ -92,6 +111,14 @@ function FeedCard({ item, now, saved, onToggleSave, onOpen, huntNames }) {
         </div>
       </div>
     </article>
+  );
+}
+
+function Badge({ className, title, children }) {
+  return (
+    <span title={title} className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${className}`}>
+      {children}
+    </span>
   );
 }
 

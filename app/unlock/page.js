@@ -35,7 +35,7 @@ export default function Unlock() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <form
         onSubmit={unlock}
-        className="w-full max-w-sm rounded-2xl bg-zinc-900 p-6 ring-1 ring-zinc-800"
+        className="w-full max-w-sm rounded-2xl bg-ink-800 p-6 ring-1 ring-zinc-800"
       >
         <h1 className="text-xl font-semibold tracking-tight text-white">
           Watch Hunter
@@ -48,7 +48,7 @@ export default function Unlock() {
           autoComplete="current-password"
           value={passcode}
           onChange={(e) => setPasscode(e.target.value)}
-          className="mt-5 w-full rounded-xl bg-zinc-800 px-4 py-3 text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-lime-400"
+          className="mt-5 w-full rounded-xl bg-ink-700 px-4 py-3 text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-lime-400"
           placeholder="Passcode"
         />
 

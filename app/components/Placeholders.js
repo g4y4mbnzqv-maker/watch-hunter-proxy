@@ -6,7 +6,7 @@ export function Stat({ label, value, note, accent = false }) {
       className={`rounded-2xl px-4 py-3.5 ring-1 backdrop-blur ${
         accent
           ? "bg-gradient-to-br from-lime-300/15 to-lime-200/5 ring-lime-300/25"
-          : "bg-zinc-900/60 ring-white/5"
+          : "bg-ink-800/80 ring-white/5"
       }`}
     >
       <div className="text-[11px] font-medium uppercase tracking-widest text-zinc-400">{label}</div>
@@ -32,7 +32,7 @@ export function Notice({ tone = "amber", children }) {
 
 export function EmptyState({ title, body, action, onAction }) {
   return (
-    <div className="rounded-3xl border border-dashed border-white/10 bg-zinc-900/30 px-6 py-12 text-center">
+    <div className="rounded-3xl border border-dashed border-white/10 bg-ink-800/30 px-6 py-12 text-center">
       <p className="text-sm text-zinc-300">{title}</p>
       {body && <p className="mt-1 text-xs text-zinc-500">{body}</p>}
       {action && (
@@ -81,7 +81,7 @@ export function Intro() {
   return (
     <section className="grid gap-4 sm:grid-cols-3">
       {STEPS.map((step, index) => (
-        <div key={step.title} className="rounded-3xl bg-zinc-900/60 p-5 ring-1 ring-white/5 backdrop-blur">
+        <div key={step.title} className="rounded-3xl bg-ink-800/80 p-5 ring-1 ring-white/5 backdrop-blur">
           <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-lime-300 to-lime-200 text-sm font-bold text-lime-950">
             {index + 1}
           </div>
@@ -97,15 +97,15 @@ export function LoadingGrid() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="animate-pulse overflow-hidden rounded-3xl bg-zinc-900/60 ring-1 ring-white/5">
-          <div className="aspect-[16/11] bg-zinc-800/80" />
+        <div key={index} className="animate-pulse overflow-hidden rounded-3xl bg-ink-800/80 ring-1 ring-white/5">
+          <div className="aspect-[16/11] bg-ink-700/80" />
           <div className="space-y-3 p-4">
-            <div className="h-3 w-4/5 rounded bg-zinc-800" />
-            <div className="h-3 w-2/5 rounded bg-zinc-800" />
+            <div className="h-3 w-4/5 rounded bg-ink-700" />
+            <div className="h-3 w-2/5 rounded bg-ink-700" />
             <div className="grid grid-cols-3 gap-2">
-              <div className="h-14 rounded-xl bg-zinc-800" />
-              <div className="h-14 rounded-xl bg-zinc-800" />
-              <div className="h-14 rounded-xl bg-zinc-800" />
+              <div className="h-14 rounded-xl bg-ink-700" />
+              <div className="h-14 rounded-xl bg-ink-700" />
+              <div className="h-14 rounded-xl bg-ink-700" />
             </div>
           </div>
         </div>
@@ -116,5 +116,5 @@ export function LoadingGrid() {
 
 // Shown for a moment while a tab's code loads
 export function LoadingPanel() {
-  return <div className="mb-6 h-12 animate-pulse rounded-2xl bg-zinc-900/60 ring-1 ring-white/5" aria-hidden="true" />;
+  return <div className="mb-6 h-12 animate-pulse rounded-2xl bg-ink-800/80 ring-1 ring-white/5" aria-hidden="true" />;
 }

@@ -19,6 +19,8 @@ const lazy = (load) => dynamic(load, { loading: () => <LoadingPanel /> });
 const ListingCheck = lazy(() => import("./components/ListingCheck"));
 const PhotoPricer = lazy(() => import("./components/PhotoPricer"));
 const SerialDecoder = lazy(() => import("./components/SerialDecoder"));
+const FlipPlanner = lazy(() => import("./components/FlipPlanner"));
+const MonthlyReport = lazy(() => import("./components/MonthlyReport"));
 const JobLots = lazy(() => import("./components/JobLots"));
 const Watchlist = lazy(() => import("./components/Watchlist"));
 const PriceIndex = lazy(() => import("./components/PriceIndex"));
@@ -411,6 +413,9 @@ export default function Home() {
           onToggleSave={watch.toggleSave}
           onSetResale={setResale}
           onLogPurchase={onLogPurchase}
+          deals={dealBook.deals}
+          models={indexModels}
+          settings={settings}
         />
       )}
 
@@ -465,6 +470,8 @@ export default function Home() {
       {mode === "tools" && tool === "joblots" && <JobLots settings={settings} onBought={onLogPurchase} onLimitHit={usage.markLimitHit} />}
       {mode === "tools" && tool === "check" && <ListingCheck settings={settings} onBought={onLogPurchase} offlineTitles={offlineTitles} />}
       {mode === "tools" && tool === "seiko" && <SerialDecoder />}
+      {mode === "tools" && tool === "planner" && <FlipPlanner deals={dealBook.deals} settings={settings} onOpenSales={() => go("deals")} />}
+      {mode === "tools" && tool === "report" && <MonthlyReport deals={dealBook.deals} settings={settings} />}
 
       {mode === "tools" && tool === "scan" && (
         <>

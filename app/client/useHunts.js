@@ -10,6 +10,26 @@ const CONCURRENCY = 2;
 // The last run is shown again on reopening the app for this long
 const LAST_RUN_MS = 12 * 60 * 60_000;
 const LAST_RUN_KEY = "wh-last-hunt";
+// Listings earlier runs found, so a new run can mark what's new
+const SEEN_KEY = "wh-hunt-seen";
+const MAX_SEEN = 3000;
+
+function readSeen() {
+  try {
+    const list = JSON.parse(window.localStorage.getItem(SEEN_KEY));
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSeen(list) {
+  try {
+    window.localStorage.setItem(SEEN_KEY, JSON.stringify(list.slice(-MAX_SEEN)));
+  } catch {
+    // Storage full or blocked: listings just won't be marked new
+  }
+}
 
 function remember(run) {
   try {
@@ -80,7 +100,11 @@ export function useHunts({ onLimitHit, onRan }) {
       }
     });
 
-    const combined = [...found.values()];
+    // New since the last run, unless this is the first run, when
+    // everything would be
+    const seenList = readSeen();
+    const seen = new Set(seenList);
+    const combined = [...found.values()].map((item) => ({ ...item, isNew: seen.size > 0 && !seen.has(item.itemId) }));
     const now = Date.now();
     // A run where every hunt failed keeps the last results on screen
     if (failed.length < active.length) {
@@ -88,6 +112,7 @@ export function useHunts({ onLimitHit, onRan }) {
       setRanAt(now);
       setCounts(perHunt);
       remember({ results: combined, ranAt: now, counts: perHunt });
+      writeSeen([...seenList.filter((id) => !found.has(id)), ...found.keys()]);
     }
     setFailures(failed);
     setProgress(null);

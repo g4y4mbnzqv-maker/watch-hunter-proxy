@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { MAX_HUNTS, cleanHunt, huntSummary } from "@/lib/hunts";
+import { suggestHunts } from "@/lib/huntSuggest";
 
 const EMPTY = { query: "", name: "", minPrice: "", maxPrice: "", types: ["AUCTION", "BUY_IT_NOW"], condition: "any", maxPay: "" };
 
 // Add, change, pause and remove hunts
-export default function HuntEditor({ hunts, onChange }) {
+export default function HuntEditor({ hunts, onChange, deals = [], models = [], settings }) {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
 
@@ -116,6 +117,7 @@ export default function HuntEditor({ hunts, onChange }) {
           </button>
         </div>
       ))}
+      <Suggestions hunts={hunts} deals={deals} models={models} settings={settings} onAdd={(hunt) => onChange([...hunts, { ...hunt, id: `${Date.now()}` }])} />
       <button
         type="button"
         disabled={hunts.length >= MAX_HUNTS}
@@ -124,6 +126,33 @@ export default function HuntEditor({ hunts, onChange }) {
       >
         {hunts.length >= MAX_HUNTS ? `${MAX_HUNTS} hunts is the most` : "+ New hunt"}
       </button>
+    </div>
+  );
+}
+
+// Hunts the app thinks are worth adding, from your sales and the price index
+function Suggestions({ hunts, deals, models, settings, onAdd }) {
+  if (hunts.length >= MAX_HUNTS) return null;
+  const list = suggestHunts({ deals, models, hunts, settings });
+  if (!list.length) return null;
+  return (
+    <div className="mt-4">
+      <div className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">Suggested</div>
+      <div className="space-y-2">
+        {list.map(({ hunt, reason }) => (
+          <div key={hunt.id} className="flex items-center gap-3 rounded-2xl bg-lime-300/[0.06] p-3 ring-1 ring-lime-300/20">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium text-zinc-100">{hunt.query}</div>
+              <div className="text-xs text-zinc-400">
+                {reason}. Hunt {huntSummary(hunt)}?
+              </div>
+            </div>
+            <button type="button" onClick={() => onAdd(hunt)} className="rounded-full bg-lime-300 px-3 py-1.5 text-xs font-semibold text-lime-950 hover:bg-lime-200">
+              Add
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -188,7 +188,7 @@ function Tooltip({ day, asking, close, left, width }) {
   const flip = left > width - 200;
   return (
     <div
-      className="pointer-events-none absolute top-2 z-10 w-48 rounded-xl bg-zinc-950/95 p-3 text-xs shadow-xl ring-1 ring-white/10"
+      className="pointer-events-none absolute top-2 z-10 w-48 rounded-xl bg-ink-950/95 p-3 text-xs shadow-xl ring-1 ring-white/10"
       style={flip ? { right: width - left + 10 } : { left: left + 10 }}
     >
       <div className="mb-1.5 font-medium text-zinc-100">
