@@ -78,7 +78,7 @@ const SELLER_FIELDS = [
 
 export default function SettingsPanel({ settings, onChange }) {
   return (
-    <section className="rounded-3xl bg-zinc-900/60 p-5 ring-1 ring-white/5 backdrop-blur">
+    <section className="rounded-3xl bg-ink-800/80 p-5 ring-1 ring-white/5 backdrop-blur">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-medium text-zinc-100">Settings</h2>
         <button

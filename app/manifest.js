@@ -6,8 +6,8 @@ export default function manifest() {
     description: "Find eBay UK watch auctions you can resell at a profit",
     start_url: "/",
     display: "standalone",
-    background_color: "#09090b",
-    theme_color: "#09090b",
+    background_color: "#080a0e",
+    theme_color: "#080a0e",
     // Puts Watch Hunter in Android's share menu, so a listing shared from
     // the eBay app goes straight into the sales log
     share_target: {

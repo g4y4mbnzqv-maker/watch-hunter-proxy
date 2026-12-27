@@ -55,7 +55,7 @@ export default function SearchPanel({
   }
 
   return (
-    <section className="mb-6 rounded-3xl bg-zinc-900/60 p-4 ring-1 ring-white/5 backdrop-blur sm:p-5">
+    <section className="mb-6 rounded-3xl bg-ink-800/80 p-4 ring-1 ring-white/5 backdrop-blur sm:p-5">
       <form
         className="flex flex-col gap-3 sm:flex-row"
         onSubmit={(e) => {

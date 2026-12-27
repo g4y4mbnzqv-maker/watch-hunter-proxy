@@ -171,7 +171,7 @@ export default function PhotoPricer({ settings, onBought }) {
                         ticked.has(match.itemId) ? "ring-lime-300/70" : "ring-white/10"
                       }`}
                     >
-                      <span className="relative block aspect-square bg-zinc-800">
+                      <span className="relative block aspect-square bg-ink-700">
                         {match.image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={match.image} alt="" loading="lazy" className="h-full w-full object-cover" />

@@ -222,7 +222,7 @@ function GoalCard({ progress, profit, goal, onNavigate }) {
 
 function Card({ title, action, onAction, children }) {
   return (
-    <div className="rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/5">
+    <div className="rounded-2xl bg-ink-800/80 p-4 ring-1 ring-white/5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium text-zinc-100">{title}</h2>
         {action && (
@@ -243,7 +243,7 @@ function Tile({ label, value, note, accent, warn, onClick }) {
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={`rounded-2xl px-4 py-3.5 text-left ring-1 transition ${
-        accent ? "bg-gradient-to-br from-lime-300/15 to-lime-200/5 ring-lime-300/25" : warn ? "bg-amber-400/10 ring-amber-400/25" : "bg-zinc-900/60 ring-white/5"
+        accent ? "bg-gradient-to-br from-lime-300/15 to-lime-200/5 ring-lime-300/25" : warn ? "bg-amber-400/10 ring-amber-400/25" : "bg-ink-800/80 ring-white/5"
       } ${onClick ? "hover:ring-white/20" : ""}`}
     >
       <div className="text-[11px] font-medium uppercase tracking-widest text-zinc-400">{label}</div>

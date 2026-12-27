@@ -87,7 +87,7 @@ function LotRow({ lot, onBought }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={lot.image} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
       ) : (
-        <div className="h-20 w-20 shrink-0 rounded-lg bg-zinc-800" />
+        <div className="h-20 w-20 shrink-0 rounded-lg bg-ink-700" />
       )}
       <div className="min-w-0 flex-1 text-xs">
         <p className="line-clamp-2 text-[13px] leading-snug text-zinc-100">{lot.title}</p>

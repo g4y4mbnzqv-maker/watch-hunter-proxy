@@ -170,7 +170,7 @@ export default function SwipeDeck({ items, now, isSaved, onToggleSave, onSetResa
         <div
           ref={card}
           key={top.itemId}
-          className={`relative touch-pan-y select-none rounded-3xl bg-zinc-950 [grid-area:1/1] ${
+          className={`relative touch-pan-y select-none rounded-3xl bg-ink-950 [grid-area:1/1] ${
             drag.active && !exit ? "" : "motion-safe:transition-transform motion-safe:duration-200"
           }`}
           style={{ transform: `translateX(${offset}px) rotate(${lean * 6}deg)` }}
@@ -224,7 +224,7 @@ function Stamp({ show, strength, className, children }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute top-14 rounded-lg bg-zinc-950/60 px-3 py-1 text-2xl font-bold uppercase tracking-widest ring-2 backdrop-blur ${className}`}
+      className={`pointer-events-none absolute top-14 rounded-lg bg-ink-950/60 px-3 py-1 text-2xl font-bold uppercase tracking-widest ring-2 backdrop-blur ${className}`}
       style={{ opacity: Math.min(strength * 1.2, 1) }}
     >
       {children}
@@ -240,7 +240,7 @@ function RoundButton({ label, onClick, disabled, className, children }) {
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`flex items-center justify-center rounded-full bg-zinc-900/80 ring-1 transition ${className}`}
+      className={`flex items-center justify-center rounded-full bg-ink-800/80 ring-1 transition ${className}`}
     >
       {children}
     </button>

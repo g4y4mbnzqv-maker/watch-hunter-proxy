@@ -6,10 +6,16 @@ import Sheet from "./Sheet";
 import HuntEditor from "./HuntEditor";
 import FilterSheet from "./FilterSheet";
 import AuctionCard from "../AuctionCard";
-import { feedSections } from "@/lib/hunts";
+import SwipeDeck from "../SwipeDeck";
+import AlertStrip from "./AlertStrip";
+import ModelHistory from "./ModelHistory";
+import { feedSections, rankFeed } from "@/lib/hunts";
+import { useStoredState } from "../../client/hooks";
 import { activeFilters } from "../../client/filters";
 
 const PAGE = 24;
+// Listings you've opened, remembered so they fade on later runs
+const MAX_OPENED = 1000;
 
 // The home screen: your hunts, run together into one feed, best first
 export default function HuntFeed({
@@ -27,16 +33,30 @@ export default function HuntFeed({
   onToggleSave,
   onSetResale,
   onLogPurchase,
+  deals,
+  models,
+  settings,
 }) {
   const [huntFilter, setHuntFilter] = useState("all");
   const [showHidden, setShowHidden] = useState(false);
   const [editing, setEditing] = useState(false);
   const [filtering, setFiltering] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenIdState] = useState(null);
+  const [opened, setOpened] = useStoredState("wh-opened", []);
+  const [layout, setLayout] = useStoredState("wh-feed-layout", "cards");
+  const [newOnly, setNewOnly] = useState(false);
+  const openedSet = useMemo(() => new Set(opened), [opened]);
+  const setOpenId = (id) => {
+    setOpenIdState(id);
+    if (id && !openedSet.has(id)) setOpened((list) => [...list.filter((entry) => entry !== id), id].slice(-MAX_OPENED));
+  };
 
   const names = useMemo(() => Object.fromEntries(hunts.map((hunt) => [hunt.id, hunt.name])), [hunts]);
   const pool = showHidden ? [...shown, ...hiddenItems] : shown;
-  const inHunt = huntFilter === "all" ? pool : pool.filter((item) => item.hunts?.includes(huntFilter));
+  const newCount = pool.filter((item) => item.isNew).length;
+  const inHunt = (huntFilter === "all" ? pool : pool.filter((item) => item.hunts?.includes(huntFilter))).filter(
+    (item) => !newOnly || item.isNew
+  );
   const sections = useMemo(() => feedSections(inHunt), [inHunt]);
   const chips = activeFilters(filters);
   const open = openId ? pool.find((item) => item.itemId === openId) ?? [...shown, ...hiddenItems].find((item) => item.itemId === openId) : null;
@@ -78,6 +98,8 @@ export default function HuntFeed({
         )}
       </section>
 
+      <AlertStrip now={now} />
+
       {hunts.length > 0 && (
         <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           <HuntChip on={huntFilter === "all"} onClick={() => setHuntFilter("all")}>
@@ -107,6 +129,29 @@ export default function HuntFeed({
             {chip.label} ✕
           </button>
         ))}
+        {newCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setNewOnly((value) => !value)}
+            aria-pressed={newOnly}
+            className={`rounded-full px-3 py-1.5 text-xs ring-1 ${newOnly ? "bg-sky-300 text-sky-950 ring-sky-200" : "text-sky-200 ring-sky-400/30 hover:bg-white/5"}`}
+          >
+            {newCount} new since last run
+          </button>
+        )}
+        <div className="ml-auto flex rounded-full bg-white/[0.04] p-0.5 ring-1 ring-white/10">
+          {[["cards", "Cards"], ["swipe", "Swipe"]].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setLayout(key)}
+              aria-pressed={layout === key}
+              className={`rounded-full px-3 py-1 text-xs font-medium ${layout === key ? "bg-white text-ink-950" : "text-zinc-400 hover:text-zinc-100"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         {hiddenItems.length > 0 && (
           <button type="button" onClick={() => setShowHidden((value) => !value)} className="rounded-full px-3 py-1.5 text-xs text-zinc-400 underline-offset-2 hover:text-zinc-200 hover:underline">
             {showHidden ? "Hide the filtered ones" : `${hiddenItems.length} hidden by filters · show`}
@@ -137,17 +182,19 @@ export default function HuntFeed({
           action={chips.length ? "Clear filters" : "Edit hunts"}
           onAction={chips.length ? onClearFilters : () => setEditing(true)}
         />
+      ) : layout === "swipe" ? (
+        <SwipeDeck items={rankFeed(inHunt)} now={now} isSaved={isSaved} onToggleSave={onToggleSave} onSetResale={onSetResale} onShowCards={() => setLayout("cards")} />
       ) : (
         <>
-          <Section title="Deals" note="Clear your minimum profit" items={sections.deals} now={now} names={names} isSaved={isSaved} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
-          <Section title="Worth checking" note="Unsure estimates, or no price to compare" items={sections.check} now={now} names={names} isSaved={isSaved} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
-          <Section title="Thin or a loss" note="At today's price" collapsed items={sections.rest} now={now} names={names} isSaved={isSaved} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
+          <Section title="Deals" note="Clear your minimum profit" items={sections.deals} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
+          <Section title="Worth checking" note="Unsure estimates, or no price to compare" items={sections.check} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
+          <Section title="Thin or a loss" note="At today's price" collapsed items={sections.rest} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
         </>
       )}
 
       {editing && (
         <Sheet title="Your hunts" onClose={() => setEditing(false)}>
-          <HuntEditor hunts={hunts} onChange={onHuntsChange} />
+          <HuntEditor hunts={hunts} onChange={onHuntsChange} deals={deals} models={models} settings={settings} />
         </Sheet>
       )}
       {filtering && (
@@ -159,6 +206,7 @@ export default function HuntFeed({
         <Sheet title="Listing" wide onClose={() => setOpenId(null)}>
           <div className="pb-2">
             <AuctionCard item={open} now={now} saved={isSaved(open.itemId)} onToggleSave={onToggleSave} onSetResale={onSetResale} onLogPurchase={onLogPurchase} />
+            <ModelHistory item={open} />
           </div>
         </Sheet>
       )}
@@ -186,6 +234,7 @@ function Section({ title, note, items, collapsed = false, ...card }) {
               item={item}
               now={card.now}
               saved={card.isSaved(item.itemId)}
+              opened={card.opened.has(item.itemId)}
               onToggleSave={card.onToggleSave}
               onOpen={card.onOpen}
               huntNames={(item.hunts ?? []).map((id) => card.names[id]).filter(Boolean)}

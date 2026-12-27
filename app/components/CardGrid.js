@@ -2,16 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import AuctionCard from "./AuctionCard";
+import FeedCard from "./feed/FeedCard";
+import Sheet from "./feed/Sheet";
+import ModelHistory from "./feed/ModelHistory";
 
 // Cards drawn at first, and added each time the end of the grid comes near
 const PAGE_SIZE = 24;
 
-// Draws listings a page at a time, so a big Top deals result stays quick.
-// Give it a new key to start again from the first page.
+// Compact cards a page at a time, with the full details in a sheet. Give it
+// a new key to start again from the first page.
 export default function CardGrid({ items, now, isSaved, onToggleSave, onSetResale, onLogPurchase }) {
   const [shown, setShown] = useState(PAGE_SIZE);
+  const [openId, setOpenId] = useState(null);
   const sentinel = useRef(null);
   const more = items.length - shown;
+  const open = openId ? items.find((item) => item.itemId === openId) : null;
 
   useEffect(() => {
     const target = sentinel.current;
@@ -30,16 +35,15 @@ export default function CardGrid({ items, now, isSaved, onToggleSave, onSetResal
 
   return (
     <>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {items.slice(0, shown).map((item) => (
-          <AuctionCard
+          <FeedCard
             key={item.itemId}
             item={item}
             now={now}
             saved={isSaved(item.itemId)}
             onToggleSave={onToggleSave}
-            onSetResale={onSetResale}
-            onLogPurchase={onLogPurchase}
+            onOpen={(entry) => setOpenId(entry.itemId)}
           />
         ))}
       </div>
@@ -53,6 +57,14 @@ export default function CardGrid({ items, now, isSaved, onToggleSave, onSetResal
             Show {Math.min(more, PAGE_SIZE)} more of {more}
           </button>
         </div>
+      )}
+      {open && (
+        <Sheet title="Listing" wide onClose={() => setOpenId(null)}>
+          <div className="pb-2">
+            <AuctionCard item={open} now={now} saved={isSaved(open.itemId)} onToggleSave={onToggleSave} onSetResale={onSetResale} onLogPurchase={onLogPurchase} />
+            <ModelHistory item={open} />
+          </div>
+        </Sheet>
       )}
     </>
   );

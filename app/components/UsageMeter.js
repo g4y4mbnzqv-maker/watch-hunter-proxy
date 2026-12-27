@@ -32,7 +32,7 @@ export default function UsageMeter({ usage }) {
           {usage.used.toLocaleString("en-GB")} / {usage.limit.toLocaleString("en-GB")}
         </span>
       </div>
-      <div className="h-1 overflow-hidden rounded-full bg-zinc-800">
+      <div className="h-1 overflow-hidden rounded-full bg-ink-700">
         <div
           className={`h-full rounded-full ${tone.bar}`}
           style={{ width: `${Math.min(share * 100, 100)}%` }}

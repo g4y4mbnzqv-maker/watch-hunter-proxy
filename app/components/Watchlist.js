@@ -97,7 +97,7 @@ function FollowedSellers() {
   const sellers = followedSellers(notes);
   if (!sellers.length) return null;
   return (
-    <section className="mb-6 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+    <section className="mb-6 rounded-2xl bg-ink-800/80 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
       <h2 className="text-sm font-medium text-zinc-100">
         Sellers you follow <span className="font-normal text-zinc-500">{sellers.length} of {MAX_FOLLOWED}</span>
       </h2>

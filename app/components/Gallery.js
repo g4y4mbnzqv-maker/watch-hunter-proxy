@@ -39,7 +39,7 @@ export default function Gallery({ images, title, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label={`Photos of ${title}`}
-      className="fixed inset-0 z-50 flex flex-col bg-zinc-950/95 backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex flex-col bg-ink-950/95 backdrop-blur-xl"
       onClick={onClose}
     >
       <div className="flex items-center justify-between gap-4 px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">

@@ -2,6 +2,8 @@
 
 export const TOOLS = [
   { key: "overview", label: "Overview", body: "Profit this month, stock and what's ending" },
+  { key: "planner", label: "Flip planner", body: "What to list each watch in stock at, and when" },
+  { key: "report", label: "Monthly report", body: "Profit, best and worst flips, and time spent, to share" },
   { key: "scan", label: "Brand scan", body: "One brand, Top deals, hidden gems and sellers in Europe" },
   { key: "photo", label: "Price from a photo", body: "Snap a watch and get a guide price" },
   { key: "check", label: "Check a listing", body: "Paste an eBay link or title to price it" },

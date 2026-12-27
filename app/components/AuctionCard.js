@@ -36,13 +36,13 @@ const STATUS_STYLES = {
   loss: {
     glow: "ring-white/5",
     profit: "text-rose-300",
-    chip: "bg-zinc-800/90 text-zinc-200",
+    chip: "bg-ink-700/90 text-zinc-200",
     label: "No profit",
   },
   unknown: {
     glow: "ring-white/5",
     profit: "text-zinc-400",
-    chip: "bg-zinc-800/90 text-zinc-300",
+    chip: "bg-ink-700/90 text-zinc-300",
     label: "Needs a price",
   },
 };
@@ -69,7 +69,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-3xl bg-zinc-900/70 ring-1 backdrop-blur transition duration-300 hover:-translate-y-0.5 ${
+      className={`group flex flex-col overflow-hidden rounded-3xl bg-ink-800/70 ring-1 backdrop-blur transition duration-300 hover:-translate-y-0.5 ${
         ended ? "opacity-60 ring-white/5" : style.glow
       }`}
     >
@@ -78,7 +78,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           Normally hidden: {item.hiddenReason}
         </p>
       )}
-      <div className="relative aspect-[16/11] overflow-hidden bg-zinc-800">
+      <div className="relative aspect-[16/11] overflow-hidden bg-ink-700">
         {images.length ? (
           <button
             type="button"
@@ -95,7 +95,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
         )}
 
         {/* Keeps the overlaid text readable on light photos */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/10 to-zinc-950/40" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/10 to-ink-950/40" />
 
         <div className="pointer-events-none absolute left-3 right-3 top-3 flex items-start justify-between gap-2">
           <TimePill item={item} hours={hours} ended={ended} isBuyItNow={isBuyItNow} now={now} />
@@ -127,7 +127,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
         </div>
 
         {images.length > 1 && (
-          <span className="pointer-events-none absolute bottom-14 right-3 flex items-center gap-1 rounded-full bg-zinc-950/70 px-2 py-0.5 text-[11px] text-zinc-200 backdrop-blur">
+          <span className="pointer-events-none absolute bottom-14 right-3 flex items-center gap-1 rounded-full bg-ink-950/70 px-2 py-0.5 text-[11px] text-zinc-200 backdrop-blur">
             <PhotosIcon />
             {images.length}
           </span>
@@ -142,7 +142,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           className={`absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full ring-1 backdrop-blur transition ${
             saved
               ? "bg-lime-300 text-lime-950 ring-lime-300"
-              : "bg-zinc-950/60 text-zinc-100 ring-white/15 hover:bg-zinc-900"
+              : "bg-ink-950/60 text-zinc-100 ring-white/15 hover:bg-ink-800"
           }`}
         >
           <BookmarkIcon filled={saved} />
@@ -281,7 +281,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
 
 function TimePill({ item, hours, ended, isBuyItNow, now }) {
   if (ended) {
-    return <Pill className="bg-zinc-800/90 text-zinc-200">Ended</Pill>;
+    return <Pill className="bg-ink-700/90 text-zinc-200">Ended</Pill>;
   }
   if (isBuyItNow) {
     return (
@@ -297,7 +297,7 @@ function TimePill({ item, hours, ended, isBuyItNow, now }) {
       ? "bg-rose-500/90 text-white"
       : hours < 24
       ? "bg-amber-300 text-amber-950"
-      : "bg-zinc-950/70 text-zinc-100 backdrop-blur";
+      : "bg-ink-950/70 text-zinc-100 backdrop-blur";
   return <Pill className={`tabular-nums ${tone}`}>{formatTimeLeft(item.endTime, now)}</Pill>;
 }
 
@@ -926,7 +926,7 @@ function ResaleEditor({ item, onSetResale }) {
             inputMode="decimal"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            className="w-full rounded-lg bg-zinc-800 py-1.5 pl-7 pr-2 text-sm text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-lime-300"
+            className="w-full rounded-lg bg-ink-700 py-1.5 pl-7 pr-2 text-sm text-zinc-100 outline-none ring-1 ring-zinc-700 focus:ring-lime-300"
             placeholder="Resale value"
           />
         </div>

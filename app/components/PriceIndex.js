@@ -91,7 +91,7 @@ export default function PriceIndex() {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value)}
-          className="rounded-full bg-zinc-900/80 px-3.5 py-2 text-sm text-zinc-200 outline-none ring-1 ring-white/10"
+          className="rounded-full bg-ink-800/80 px-3.5 py-2 text-sm text-zinc-200 outline-none ring-1 ring-white/10"
         >
           {SORTS.map((option) => (
             <option key={option.key} value={option.key}>
@@ -105,7 +105,7 @@ export default function PriceIndex() {
         {models.length} of {state.models.length} tracked
       </p>
 
-      <ul className="divide-y divide-white/5 overflow-hidden rounded-3xl bg-zinc-900/60 ring-1 ring-white/5">
+      <ul className="divide-y divide-white/5 overflow-hidden rounded-3xl bg-ink-800/80 ring-1 ring-white/5">
         {models.map((model) => (
           <li key={`${model.modelKey}|${model.condition}`}>
             <button
@@ -241,7 +241,7 @@ function ModelDetail({ model, onBack }) {
           </div>
 
           {view.asking.length || view.closes.length ? (
-            <div className="rounded-3xl bg-zinc-900/60 p-4 ring-1 ring-white/5 sm:p-5">
+            <div className="rounded-3xl bg-ink-800/80 p-4 ring-1 ring-white/5 sm:p-5">
               <PriceChart asking={view.asking} closes={view.closes} />
             </div>
           ) : (
@@ -260,7 +260,7 @@ function HistoryTable({ asking, closes }) {
   const closesBy = new Map(closes.map((point) => [point.day, point]));
   const rows = [...asking].reverse().slice(0, 30);
   return (
-    <div className="mt-5 overflow-x-auto rounded-3xl bg-zinc-900/60 ring-1 ring-white/5">
+    <div className="mt-5 overflow-x-auto rounded-3xl bg-ink-800/80 ring-1 ring-white/5">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Daily prices, newest first</caption>
         <thead className="text-[11px] uppercase tracking-widest text-zinc-500">
@@ -313,7 +313,7 @@ function Pill({ active, onClick, children }) {
 
 function SetupSteps() {
   return (
-    <section className="rounded-3xl bg-zinc-900/60 p-6 ring-1 ring-white/5">
+    <section className="rounded-3xl bg-ink-800/80 p-6 ring-1 ring-white/5">
       <h1 className="text-xl font-bold tracking-tight text-white">Set up the price index</h1>
       <p className="mt-1 text-sm text-zinc-400">
         The price index keeps history in a small database. Neon's free plan is enough.
@@ -342,7 +342,7 @@ function SellTiming({ timing }) {
   if (!timing) return null;
   if (!timing.ready) {
     return (
-      <p className="mb-4 rounded-2xl bg-zinc-900/60 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
+      <p className="mb-4 rounded-2xl bg-ink-800/80 p-4 text-xs text-zinc-400 ring-1 ring-white/5">
         <span className="font-medium text-zinc-200">Best time to sell:</span> {timing.count} auction results with end times
         so far. Once there are 30, this shows which days and times end with the best prices, so you can time your own
         listings.
@@ -360,7 +360,7 @@ function SellTiming({ timing }) {
     ));
   const { day, time } = timing.best;
   return (
-    <section className="mb-4 rounded-2xl bg-zinc-900/60 p-4 ring-1 ring-white/5">
+    <section className="mb-4 rounded-2xl bg-ink-800/80 p-4 ring-1 ring-white/5">
       <h2 className="text-sm font-medium text-zinc-200">Best time for an auction to end</h2>
       <p className="mt-1 text-xs text-zinc-400">
         {day && time

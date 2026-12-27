@@ -9,7 +9,7 @@ Four tabs, along the bottom on a phone and along the top on a bigger screen:
 - **Hunt** (`app/components/feed/`): your hunts run together into one feed, split into Deals, Worth checking, and Thin or a loss. Tap a card for the full details, bid limit, seller checks and fake checks.
 - **Saved:** your watchlist, followed sellers and wanted list.
 - **Sales:** the sales log.
-- **Tools:** Overview (the old Home dashboard), Brand scan (single brand, Top deals, hidden gems and sellers in Europe), Price from a photo, Check a listing, Job lots, Seiko caseback lookup and the Price index.
+- **Tools:** Overview (the old Home dashboard), Flip planner, Monthly report, Brand scan (single brand, Top deals, hidden gems and sellers in Europe), Price from a photo, Check a listing, Job lots, Seiko caseback lookup and the Price index.
 
 ### Hunts
 
@@ -19,6 +19,16 @@ A hunt (`lib/hunts.js`) is a saved eBay search: words to search for, an optional
 - Anyone without hunts starts with one per wanted-list model and one per Top deals brand, each from £30.
 - A hunt with "alert me under" is copied onto the wanted list, so the scheduled alert check looks for it.
 - Every filter that's on shows as a chip above the feed, with ✕ to turn it off, and listings it hides can be shown with the reason.
+- **Suggested hunts** (`lib/huntSuggest.js`) appear under Edit hunts: models you've sold at a profit, hunted around what you paid, and models in the price index with plenty of auction results, hunted under their usual close.
+- **Badges** on each card: **New** for listings the last run didn't find (`wh-hunt-seen`, this browser only), **Ends 3:12am** for auctions ending between midnight and 7am UK time, and **Easy to miss** for one photo, a short title or a misspelt brand. Listings you've opened fade on later runs.
+- **Cards or Swipe:** the feed can be swiped through, right to save and left to skip.
+- **Price history:** a listing's details show its model's last 90 days from the price index.
+- **Scheduled hunts:** with deal alerts set up, the scheduled check (`lib/alerts.js`) searches your hunts in place of your Top deals brands: Buy It Now on every check, and auctions in their last 3 hours on full checks. A new hunt's first check only learns what's already listed. Anything found shows under "Found while you were away" on the Hunt tab.
+
+### Flip planner and monthly report
+
+- **Flip planner** (`lib/flipPlan.js`): each watch in stock with a price to list at (today's eBay asking price where it clears your target, else your target), the target, break-even, days held, and the day and time auctions have done best in the price index.
+- **Monthly report** (`lib/report.js`): profit, sales, purchases, profit per hour logged, and every sale best first, with Share (the phone's share sheet, or copy).
 
 ### Fees
 
