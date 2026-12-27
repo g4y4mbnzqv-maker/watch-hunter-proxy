@@ -22,6 +22,14 @@ A hunt (`lib/hunts.js`) is a saved eBay search: words to search for, an optional
 - **Suggested hunts** (`lib/huntSuggest.js`) appear under Edit hunts: models you've sold at a profit, hunted around what you paid, and models in the price index with plenty of auction results, hunted under their usual close.
 - **Badges** on each card: **New** for listings the last run didn't find (`wh-hunt-seen`, this browser only), **Ends 3:12am** for auctions ending between midnight and 7am UK time, and **Easy to miss** for one photo, a short title or a misspelt brand. Listings you've opened fade on later runs.
 - **Best deal · 10 min:** opens the auction ending in the next 10 minutes with the biggest profit at its current bid (`bestEndingDeal` in `lib/hunts.js`). Hunts are run again first unless the last run is under 2 minutes old. Unsure estimates and listings hidden by your filters are left out. When nothing qualifies, it says when the next auction ends.
+- **Watch for best deals:** runs your hunts every 4 minutes while the app is open, and alerts you (notification and vibration) when a profitable auction comes within 10 minutes of ending. Phones pause web apps in the background, so it works only with the app on screen.
+- **Auction plan:** profitable auctions ending in the next 12 hours, with your limits. One tap downloads a calendar file with a reminder 5 minutes before each ends (`lib/ics.js`).
+- **Relisted:** a watch back up from the same seller after not selling is badged, with a suggested offer on Buy It Now (`lib/relist.js`, history kept in this browser).
+- **Same seller:** the listing panel says when a seller has more watches in your hunts, so you can ask to combine postage.
+- **Seiko parts check:** a checklist for spotting frankenwatches, with the movement giveaway for the 7S26, 6309 and 4R36, and a warning when the title says it's modded (`lib/franken.js`).
+- **Service costs:** a battery, service or crystal the listing says it needs comes off the profit and bid limit, priced in Settings (`lib/serviceCosts.js`).
+- **Bid log (Tools):** note the most you bid from any auction. Once it ends, mark won or lost with the final price. It shows your win rate, how far out the estimates run, and after 5 results suggests an Expected sale price to match (`lib/bidLog.js`, synced).
+- **Stock value today (Flip planner):** what your stock is worth at today's eBay prices against what you paid.
 - **Cards or Swipe:** the feed can be swiped through, right to save and left to skip.
 - **Price history:** a listing's details show its model's last 90 days from the price index.
 - **Scheduled hunts:** with deal alerts set up, the scheduled check (`lib/alerts.js`) searches your hunts in place of your Top deals brands: Buy It Now on every check, and auctions in their last 3 hours on full checks. A new hunt's first check only learns what's already listed. Anything found shows under "Found while you were away" on the Hunt tab.

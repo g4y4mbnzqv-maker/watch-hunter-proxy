@@ -55,9 +55,14 @@ function FeedCard({ item, now, saved, opened, onToggleSave, onOpen, huntNames })
           <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-zinc-100">{item.title}</h3>
         </button>
 
-        {(item.isNew || overnight || overlooked.length > 0) && (
+        {(item.isNew || item.relisted || overnight || overlooked.length > 0) && (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {item.isNew && <Badge className="bg-sky-400/15 text-sky-200 ring-sky-400/30">New</Badge>}
+            {item.relisted && (
+              <Badge className="bg-sky-400/10 text-sky-100 ring-sky-400/25" title="Back up after not selling, so the seller may take less">
+                Relisted
+              </Badge>
+            )}
             {overnight && <Badge className="bg-violet-400/15 text-violet-200 ring-violet-400/30" title="Fewer people bid overnight">Ends {overnight}</Badge>}
             {overlooked.length > 0 && (
               <Badge className="bg-amber-400/10 text-amber-200 ring-amber-400/30" title={`Fewer buyers may spot it: ${overlooked.join(", ")}`}>

@@ -9,6 +9,9 @@ import AuctionCard from "../AuctionCard";
 import SwipeDeck from "../SwipeDeck";
 import AlertStrip from "./AlertStrip";
 import ModelHistory from "./ModelHistory";
+import TonightPlan from "./TonightPlan";
+import { sellerCounts } from "@/lib/relist";
+import { notify } from "../../client/listings";
 import { BEST_DEAL_MINUTES, bestEndingDeal, feedSections, nextEnding, rankFeed } from "@/lib/hunts";
 import { formatGbp, formatTimeLeft } from "../format";
 import { useStoredState } from "../../client/hooks";
@@ -20,6 +23,8 @@ const PAGE = 24;
 const FRESH_MS = 2 * 60_000;
 // Listings you've opened, remembered so they fade on later runs
 const MAX_OPENED = 1000;
+// While Best deal watch is on, hunts run this often
+const WATCH_EVERY_MS = 4 * 60_000;
 
 // The home screen: your hunts, run together into one feed, best first
 export default function HuntFeed({
@@ -53,6 +58,10 @@ export default function HuntFeed({
   // Best deal: waiting on a fresh run, then the pick or why there's none
   const [bestPending, setBestPending] = useState(false);
   const [best, setBest] = useState(null);
+  // Best deal watch: runs hunts every few minutes while the app is open and
+  // buzzes when a profitable auction is within 10 minutes of ending
+  const [watching, setWatching] = useState(false);
+  const [buzzed, setBuzzed] = useState(() => new Set());
   const setOpenId = (id) => {
     setOpenIdState(id);
     if (id && !openedSet.has(id)) setOpened((list) => [...list.filter((entry) => entry !== id), id].slice(-MAX_OPENED));
@@ -68,6 +77,37 @@ export default function HuntFeed({
   const chips = activeFilters(filters);
   const open = openId ? pool.find((item) => item.itemId === openId) ?? [...shown, ...hiddenItems].find((item) => item.itemId === openId) : null;
   const activeHunts = hunts.filter((hunt) => !hunt.paused);
+  const bySeller = useMemo(() => sellerCounts([...shown, ...hiddenItems]), [shown, hiddenItems]);
+
+  async function toggleWatch() {
+    if (watching) return setWatching(false);
+    if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    setWatching(true);
+    if (!runner.running && !(runner.ranAt && Date.now() - runner.ranAt < FRESH_MS)) runner.run(hunts);
+  }
+
+  // Runs hunts on a timer while watching and the app is on screen
+  useEffect(() => {
+    if (!watching || paused) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible" && !runner.running) runner.run(hunts);
+    }, WATCH_EVERY_MS);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watching, paused, hunts]);
+
+  // After each run, buzz once for a new best deal in the window
+  useEffect(() => {
+    if (!watching || runner.running) return;
+    const found = bestEndingDeal(shown, Date.now());
+    if (!found || buzzed.has(found.item.itemId)) return;
+    setBuzzed((current) => new Set(current).add(found.item.itemId));
+    setBest({ itemId: found.item.itemId, others: found.others });
+    setOpenId(found.item.itemId);
+    if ("Notification" in window && Notification.permission === "granted") notify(found.item, Date.now(), { final: true });
+    navigator.vibrate?.([200, 100, 200]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watching, runner.ranAt, runner.running]);
 
   function pickBest() {
     const at = Date.now();
@@ -126,6 +166,18 @@ export default function HuntFeed({
             >
               {bestPending ? "Finding…" : `Best deal · ${BEST_DEAL_MINUTES} min`}
             </button>
+            <button
+              type="button"
+              aria-pressed={watching}
+              disabled={paused || !activeHunts.length}
+              onClick={toggleWatch}
+              title="Runs your hunts every 4 minutes while the app is open, and alerts you to a profitable auction ending within 10 minutes"
+              className={`rounded-xl px-4 py-2.5 text-sm font-medium ring-1 disabled:opacity-50 ${
+                watching ? "bg-amber-300/15 text-amber-100 ring-amber-300/40" : "text-zinc-200 ring-white/15 hover:bg-white/5"
+              }`}
+            >
+              {watching ? "Watching ●" : "Watch for best deals"}
+            </button>
             <button type="button" onClick={() => setEditing(true)} className="rounded-xl px-4 py-2.5 text-sm font-medium text-zinc-200 ring-1 ring-white/15 hover:bg-white/5">
               Edit hunts
             </button>
@@ -154,6 +206,15 @@ export default function HuntFeed({
           </button>
         </p>
       )}
+
+      {watching && (
+        <p className="mb-5 rounded-2xl bg-amber-300/10 p-3 text-xs text-amber-100 ring-1 ring-amber-300/30">
+          Watching for best deals. Hunts run every 4 minutes while this screen is open, and you'll get an alert when a profitable auction is within{" "}
+          {BEST_DEAL_MINUTES} minutes of ending. Keep the app open: phones pause it in the background.
+        </p>
+      )}
+
+      <TonightPlan items={shown} now={now} onOpen={setOpenId} />
 
       <AlertStrip now={now} />
 
@@ -276,7 +337,15 @@ export default function HuntFeed({
                 {best.others > 0 && ` ${best.others} more profitable ${best.others === 1 ? "auction ends" : "auctions end"} in that time.`} Bids rise near the end, so stay under Bid up to.
               </p>
             )}
-            <AuctionCard item={open} now={now} saved={isSaved(open.itemId)} onToggleSave={onToggleSave} onSetResale={onSetResale} onLogPurchase={onLogPurchase} />
+            <AuctionCard
+              item={open}
+              now={now}
+              saved={isSaved(open.itemId)}
+              onToggleSave={onToggleSave}
+              onSetResale={onSetResale}
+              onLogPurchase={onLogPurchase}
+              sellerCount={bySeller[open.seller?.username]}
+            />
             <ModelHistory item={open} />
           </div>
         </Sheet>

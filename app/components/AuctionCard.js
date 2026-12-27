@@ -2,6 +2,7 @@
 
 import { memo, useState } from "react";
 import { formatGbp, formatTimeLeft, hoursLeft } from "./format";
+import { BidLogButton, FrankenChecks, RelistNote, SameSellerNote, ServiceNote } from "./ListingExtras";
 import Gallery from "./Gallery";
 import { modelKey } from "@/lib/models";
 import { cautionWords } from "@/lib/wording";
@@ -57,7 +58,7 @@ const SELLER_STYLES = {
 // changes, not on every keystroke elsewhere on the page
 export default memo(AuctionCard);
 
-function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchase }) {
+function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchase, sellerCount }) {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const style = STATUS_STYLES[item.status];
   const isBuyItNow = item.listingType === "BUY_IT_NOW";
@@ -217,6 +218,8 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           </p>
         )}
 
+        <ServiceNote costs={item.serviceCosts} />
+
         {!ended && item.vintedProfit !== undefined && item.profit !== null && item.status !== "check" && (
           <VintedLine item={item} />
         )}
@@ -225,6 +228,9 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
         {item.trend && <TrendLine trend={item.trend} />}
 
         <SellerLine seller={item.seller} check={item.sellerCheck} />
+        {!ended && <RelistNote item={item} />}
+        {!ended && <SameSellerNote item={item} count={sellerCount} />}
+        {!ended && <FrankenChecks item={item} />}
         {!ended && <FakeChecks item={item} />}
         <WordingNote title={item.title} />
         {!ended && item.overlooked?.length > 0 && <OverlookedNote reasons={item.overlooked} />}
@@ -261,6 +267,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           </a>
           {!ended && <PriceChecks item={item} />}
         </div>
+        {!ended && <BidLogButton item={item} />}
         {onLogPurchase && (
           <button
             type="button"

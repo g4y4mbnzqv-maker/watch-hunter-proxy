@@ -21,6 +21,7 @@ const PhotoPricer = lazy(() => import("./components/PhotoPricer"));
 const SerialDecoder = lazy(() => import("./components/SerialDecoder"));
 const FlipPlanner = lazy(() => import("./components/FlipPlanner"));
 const MonthlyReport = lazy(() => import("./components/MonthlyReport"));
+const BidLog = lazy(() => import("./components/BidLog"));
 const JobLots = lazy(() => import("./components/JobLots"));
 const Watchlist = lazy(() => import("./components/Watchlist"));
 const PriceIndex = lazy(() => import("./components/PriceIndex"));
@@ -33,6 +34,8 @@ import ScanExplainer from "./components/ScanExplainer";
 import { LISTING_TYPES } from "./components/ListingTypeFilter";
 import { Hero, Intro, LoadingGrid, Notice } from "./components/Placeholders";
 import { useNow, useStoredState } from "./client/hooks";
+import { BidsContext } from "./client/bids";
+import { updateLastBids } from "@/lib/bidLog";
 import { analyseAll, isLive } from "./client/listings";
 import { useScanner } from "./client/useScanner";
 import { useUsage } from "./client/useUsage";
@@ -305,6 +308,16 @@ export default function Home() {
     [huntRunner.results, settings, resaleOverride, trends, now]
   );
   const huntFiltered = useMemo(() => applyFilters(huntLive, filters), [huntLive, filters]);
+
+  // Your bid log, shared with every listing panel
+  const [bids, setBids] = useStoredState("wh-bids", {}, { sync: true });
+  const bidsValue = useMemo(() => ({ bids, setBids }), [bids, setBids]);
+  // Keep the last bid seen on auctions you bid on, as a guide to the final price
+  useEffect(() => {
+    const seen = [...huntRunner.results, ...scanner.results];
+    const next = updateLastBids(bids, seen);
+    if (next !== bids) setBids(next);
+  }, [huntRunner.results, scanner.results, bids, setBids]);
   const FILTER_SETTERS = {
     gender: [setGender, "all"],
     movement: [setMovement, "all"],
@@ -374,6 +387,7 @@ export default function Home() {
 
   return (
     <SellerNotesContext.Provider value={sellerNotesValue}>
+    <BidsContext.Provider value={bidsValue}>
     <main className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pb-16">
       {/* Soft glow behind the top of the page */}
       <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_-15%,rgba(190,242,100,0.10),transparent)]" />
@@ -472,6 +486,9 @@ export default function Home() {
       {mode === "tools" && tool === "seiko" && <SerialDecoder />}
       {mode === "tools" && tool === "planner" && <FlipPlanner deals={dealBook.deals} settings={settings} onOpenSales={() => go("deals")} />}
       {mode === "tools" && tool === "report" && <MonthlyReport deals={dealBook.deals} settings={settings} />}
+      {mode === "tools" && tool === "bids" && (
+        <BidLog settings={settings} onApplyPercent={(resalePercent) => setSettings({ ...settings, resalePercent })} />
+      )}
 
       {mode === "tools" && tool === "scan" && (
         <>
@@ -577,6 +594,7 @@ export default function Home() {
       )}
     </main>
     <BottomNav mode={mode} onModeChange={go} watchCount={watch.items.length} />
+    </BidsContext.Provider>
     </SellerNotesContext.Provider>
   );
 }
