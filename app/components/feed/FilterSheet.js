@@ -33,6 +33,9 @@ export default function FilterSheet({ filters, onChange, onClear }) {
         <ConditionFilter selected={filters.grades} onChange={(grades) => onChange("grades", grades)} goodOrBetter={GOOD_OR_BETTER} />
       </div>
       <div className="space-y-2">
+        <Check checked={filters.hideFakes} onChange={(value) => onChange("hideFakes", value)}>
+          Hide likely fakes (you can still see them under Hidden)
+        </Check>
         <Check checked={filters.hideRisky} onChange={(value) => onChange("hideRisky", value)}>
           Hide sellers with low or little feedback
         </Check>

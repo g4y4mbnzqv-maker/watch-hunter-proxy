@@ -4,6 +4,7 @@ import { assessSeller } from "@/lib/seller";
 import { conditionGrade } from "@/lib/condition";
 import { overlookedReasons } from "@/lib/overlooked";
 import { oftenFakedBrand } from "@/lib/fakes";
+import { fakeSignals, sellerGroups } from "@/lib/fakeScore";
 
 // Listing fields kept for each saved listing, so the watchlist shows
 // without a scan and survives the listing ending
@@ -40,13 +41,18 @@ export function endsWithin(item, now, hours) {
 // Adds profit, seller and condition checks to each listing. Doesn't depend
 // on the time, so it only reruns when listings, settings or values change.
 export function analyseAll(items, settings, resaleOverride) {
-  return items.map((item) => ({
-    ...analyse(item, settings, resaleOverride(item)),
-    sellerCheck: assessSeller(item.seller, settings),
-    conditionCheck: conditionGrade(item),
-    overlooked: overlookedReasons(item),
-    oftenFaked: oftenFakedBrand(item),
-  }));
+  const groups = sellerGroups(items);
+  return items.map((item) => {
+    const analysed = analyse(item, settings, resaleOverride(item));
+    return {
+      ...analysed,
+      sellerCheck: assessSeller(item.seller, settings),
+      conditionCheck: conditionGrade(item),
+      overlooked: overlookedReasons(item),
+      oftenFaked: oftenFakedBrand(item),
+      fakeCheck: fakeSignals(analysed, { sellerGroups: groups }),
+    };
+  });
 }
 
 export function pick(object, fields) {

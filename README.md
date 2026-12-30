@@ -30,6 +30,12 @@ A hunt (`lib/hunts.js`) is a saved eBay search: words to search for, an optional
 - **Service costs:** a battery, service or crystal the listing says it needs comes off the profit and bid limit, priced in Settings (`lib/serviceCosts.js`).
 - **Bid log (Tools):** note the most you bid from any auction. Once it ends, mark won or lost with the final price. It shows your win rate, how far out the estimates run, and after 5 results suggests an Expected sale price to match (`lib/bidLog.js`, synced).
 - **Stock value today (Flip planner):** what your stock is worth at today's eBay prices against what you paid.
+- **Deeper hunts:** a manual run reads up to 150 results per listing type, plus newly listed auctions, so the feed isn't the same first 50 every time. Best deal watch runs stay at 50 to save eBay calls.
+- **Where to look (per hunt):** Watches category, other categories (watches misfiled under jewellery or clearance), collect nearby (local pickup within 5 to 50 miles of the postcode in Settings), or charity listings (`charityOnly`).
+- **Not for me:** hides a listing from every hunt, including a relist by the same seller with the same title (`wh-not-for-me`, synced). Open it from Hidden to undo.
+- **Fake score:** `lib/fakeScore.js` weighs hedged wording, keyword stuffing, sales talk, new or low-rated sellers, one seller with several of the same model, prices far under the market (auctions too, near the end) and "new" well under used prices. "Likely fake" listings can be hidden from Filters; each says why it was flagged.
+- **Look elsewhere:** links that search Vinted, Facebook Marketplace, Gumtree, Etsy and UK auction houses for the same watch, with the most you can pay.
+- **Etsy and Reddit (Tools):** UK Etsy shops priced against eBay, and r/Watchexchange posts. Each needs a free key in Vercel: `ETSY_API_KEY` (and `ETSY_SHARED_SECRET`), or `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET`.
 - **Cards or Swipe:** the feed can be swiped through, right to save and left to skip.
 - **Price history:** a listing's details show its model's last 90 days from the price index.
 - **Scheduled hunts:** with deal alerts set up, the scheduled check (`lib/alerts.js`) searches your hunts in place of your Top deals brands: Buy It Now on every check, and auctions in their last 3 hours on full checks. A new hunt's first check only learns what's already listed. Anything found shows under "Found while you were away" on the Hunt tab.

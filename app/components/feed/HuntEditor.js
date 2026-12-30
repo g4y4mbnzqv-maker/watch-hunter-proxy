@@ -1,10 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { MAX_HUNTS, cleanHunt, huntSummary } from "@/lib/hunts";
+import { MAX_HUNTS, PICKUP_MILES, cleanHunt, cleanPostcode, huntSummary } from "@/lib/hunts";
 import { suggestHunts } from "@/lib/huntSuggest";
 
-const EMPTY = { query: "", name: "", minPrice: "", maxPrice: "", types: ["AUCTION", "BUY_IT_NOW"], condition: "any", maxPay: "" };
+const EMPTY = { query: "", name: "", minPrice: "", maxPrice: "", types: ["AUCTION", "BUY_IT_NOW"], condition: "any", maxPay: "", scope: "watches", miles: 25 };
+
+const SCOPES = [
+  ["watches", "Watches", "eBay UK's Watches category"],
+  ["anywhere", "Other categories", "Watches filed under jewellery, clearance or accessories, which fewer buyers see"],
+  ["collection", "Collect nearby", "Listings you can collect near your postcode. Fewer people bid on these"],
+  ["charity", "Charity", "Charity listings, including charity shops selling on eBay"],
+];
 
 // Add, change, pause and remove hunts
 export default function HuntEditor({ hunts, onChange, deals = [], models = [], settings }) {
@@ -72,6 +79,26 @@ export default function HuntEditor({ hunts, onChange, deals = [], models = [], s
               </Toggle>
             ))}
           </div>
+        </Field>
+        <Field group label="Where to look">
+          <div className="flex flex-wrap gap-2">
+            {SCOPES.map(([key, label]) => (
+              <Toggle key={key} on={(form.scope ?? "watches") === key} onClick={() => setForm((current) => ({ ...current, scope: key }))}>
+                {label}
+              </Toggle>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[11px] text-zinc-500">{SCOPES.find(([key]) => key === (form.scope ?? "watches"))[2]}.</p>
+          {form.scope === "collection" && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {PICKUP_MILES.map((miles) => (
+                <Toggle key={miles} on={Number(form.miles) === miles} onClick={() => setForm((current) => ({ ...current, miles }))}>
+                  {miles} miles
+                </Toggle>
+              ))}
+              {!cleanPostcode(settings?.postcode) && <p className="w-full text-[11px] text-amber-200">Add your postcode in Settings first.</p>}
+            </div>
+          )}
         </Field>
         <Field label="Alert me under £ (optional)" hint="With deal alerts on, you get a notification when one is listed at or under this, postage included">
           <input type="number" inputMode="numeric" min="0" value={form.maxPay} onChange={set("maxPay")} placeholder="No alert" className={INPUT} />

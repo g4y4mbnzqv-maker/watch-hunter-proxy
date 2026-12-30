@@ -14,7 +14,7 @@ const STATUS = {
 
 // One listing in the feed: photo, price, time left and the profit, with the
 // full details a tap away
-function FeedCard({ item, now, saved, opened, onToggleSave, onOpen, huntNames }) {
+function FeedCard({ item, now, saved, opened, onToggleSave, onOpen, huntNames, onNotForMe }) {
   const style = STATUS[item.status] ?? STATUS.unknown;
   const isBuyItNow = item.listingType === "BUY_IT_NOW";
   const hours = hoursLeft(item.endTime, now);
@@ -55,8 +55,18 @@ function FeedCard({ item, now, saved, opened, onToggleSave, onOpen, huntNames })
           <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-zinc-100">{item.title}</h3>
         </button>
 
-        {(item.isNew || item.relisted || overnight || overlooked.length > 0) && (
+        {(item.isNew || item.relisted || item.fakeCheck?.level || overnight || overlooked.length > 0) && (
           <div className="mt-1.5 flex flex-wrap gap-1">
+            {item.fakeCheck?.level === "likely" && (
+              <Badge className="bg-rose-500/20 text-rose-100 ring-rose-400/40" title={item.fakeCheck.reasons.join("; ")}>
+                Likely fake
+              </Badge>
+            )}
+            {item.fakeCheck?.level === "check" && (
+              <Badge className="bg-rose-400/10 text-rose-200 ring-rose-400/25" title={item.fakeCheck.reasons.join("; ")}>
+                Check it's real
+              </Badge>
+            )}
             {item.isNew && <Badge className="bg-sky-400/15 text-sky-200 ring-sky-400/30">New</Badge>}
             {item.relisted && (
               <Badge className="bg-sky-400/10 text-sky-100 ring-sky-400/25" title="Back up after not selling, so the seller may take less">
@@ -100,6 +110,19 @@ function FeedCard({ item, now, saved, opened, onToggleSave, onOpen, huntNames })
             )}
             {huntNames?.length > 0 && <div className="mt-1 truncate text-[10px] uppercase tracking-wider text-zinc-500">{huntNames.join(" · ")}</div>}
           </div>
+          {onNotForMe && (
+            <button
+              type="button"
+              onClick={() => onNotForMe(item)}
+              aria-label={`Not for me: hide ${item.title}`}
+              title="Not for me: hide it from every hunt, relists included"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-400 ring-1 ring-white/15 transition hover:bg-white/5 hover:text-zinc-100"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onToggleSave(item)}
