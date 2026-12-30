@@ -4,6 +4,7 @@ import { useState } from "react";
 import { addBid } from "@/lib/bidLog";
 import { frankenChecks } from "@/lib/franken";
 import { relistOffer } from "@/lib/relist";
+import { elsewhereLinks } from "@/lib/elsewhere";
 import { useBids } from "../client/bids";
 import { formatGbp } from "./format";
 
@@ -126,5 +127,33 @@ export function BidLogButton({ item }) {
         Cancel
       </button>
     </form>
+  );
+}
+
+// The same watch searched on sites with no free API, with what you can pay
+// there and still make your profit
+export function ElsewhereLinks({ item }) {
+  const links = elsewhereLinks(item);
+  if (!links.length) return null;
+  return (
+    <div className="rounded-xl bg-ink-800 px-3 py-2.5 text-xs ring-1 ring-white/[0.06]">
+      <p className="text-zinc-400">
+        Look for one elsewhere
+        {item.maxBid > 0 ? `: pay up to ${formatGbp(item.maxBid)} with postage to make your profit` : ""}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {links.map((link) => (
+          <a
+            key={link.name}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg px-2.5 py-1.5 font-medium text-zinc-200 ring-1 ring-white/10 hover:bg-white/5"
+          >
+            {link.name} ↗
+          </a>
+        ))}
+      </div>
+    </div>
   );
 }

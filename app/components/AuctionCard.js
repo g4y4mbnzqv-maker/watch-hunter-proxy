@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react";
 import { formatGbp, formatTimeLeft, hoursLeft } from "./format";
-import { BidLogButton, FrankenChecks, RelistNote, SameSellerNote, ServiceNote } from "./ListingExtras";
+import { BidLogButton, ElsewhereLinks, FrankenChecks, RelistNote, SameSellerNote, ServiceNote } from "./ListingExtras";
 import Gallery from "./Gallery";
 import { modelKey } from "@/lib/models";
 import { cautionWords } from "@/lib/wording";
@@ -267,6 +267,7 @@ function AuctionCard({ item, now, onSetResale, saved, onToggleSave, onLogPurchas
           </a>
           {!ended && <PriceChecks item={item} />}
         </div>
+        {!ended && <ElsewhereLinks item={item} />}
         {!ended && <BidLogButton item={item} />}
         {onLogPurchase && (
           <button
@@ -559,8 +560,15 @@ function TrendLine({ trend }) {
 
 // Warning signs of a fake, and eBay's own check where the listing has one
 function FakeChecks({ item }) {
+  const fake = item.fakeCheck;
   return (
     <>
+      {fake?.level && !item.authenticityGuarantee && (
+        <Note tone="rose">
+          <span className="font-semibold">{fake.level === "likely" ? "Likely fake." : "Check it's real."}</span> Signs:{" "}
+          {fake.reasons.join("; ")}. Ask for photos of the caseback, movement and serial before you bid, and only pay through eBay.
+        </Note>
+      )}
       {item.authenticityGuarantee && (
         <div className="flex items-center gap-2 rounded-xl bg-lime-300/10 px-3 py-2 text-xs text-lime-200 ring-1 ring-lime-300/20">
           <ShieldIcon />

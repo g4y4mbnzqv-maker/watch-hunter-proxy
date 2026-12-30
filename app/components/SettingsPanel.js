@@ -8,6 +8,12 @@ import { downloadBackup, readBackup, restoreBackup } from "../client/backup";
 
 const FIELDS = [
   {
+    key: "postcode",
+    text: true,
+    label: "Your postcode",
+    help: "For hunts that find watches you can collect nearby. It's sent to eBay with those searches and nowhere else.",
+  },
+  {
     key: "minProfit",
     label: "Target profit",
     prefix: "£",
@@ -76,7 +82,7 @@ const FIELDS = [
 ];
 
 // Settings grouped under headings, so the panel reads in sections
-const BUYING_KEYS = ["minProfit", "maxBudget", "monthlyGoal"];
+const BUYING_KEYS = ["minProfit", "maxBudget", "monthlyGoal", "postcode"];
 const BUYING_FIELDS = FIELDS.filter((field) => BUYING_KEYS.includes(field.key));
 const SELLING_FIELDS = FIELDS.filter((field) => !BUYING_KEYS.includes(field.key));
 
@@ -254,14 +260,15 @@ function FieldGrid({ fields, settings, onChange }) {
               </span>
             )}
             <input
-              type="number"
-              min="0"
-              step="any"
-              value={settings[field.key]}
+              type={field.text ? "text" : "number"}
+              min={field.text ? undefined : "0"}
+              step={field.text ? undefined : "any"}
+              autoCapitalize={field.text ? "characters" : undefined}
+              value={settings[field.key] ?? ""}
               onChange={(e) =>
                 onChange({
                   ...settings,
-                  [field.key]: Math.max(parseFloat(e.target.value) || 0, 0),
+                  [field.key]: field.text ? e.target.value.slice(0, 10) : Math.max(parseFloat(e.target.value) || 0, 0),
                 })
               }
               className={`w-full rounded-xl bg-black/30 py-2 text-sm text-zinc-100 outline-none ring-1 ring-white/10 focus:ring-lime-300 ${

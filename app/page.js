@@ -6,7 +6,7 @@ import AppHeader, { BottomNav } from "./components/AppHeader";
 import HuntFeed from "./components/feed/HuntFeed";
 import Tools, { ToolHeader } from "./components/Tools";
 import { useHunts } from "./client/useHunts";
-import { applyFilters, ALL_GRADES } from "./client/filters";
+import { applyFilters, ALL_GRADES, isNotForMe } from "./client/filters";
 import { cleanHunts, starterHunts, wantedWithHunts } from "@/lib/hunts";
 import { withCurrentFees } from "@/lib/fees";
 import SearchPanel from "./components/SearchPanel";
@@ -22,6 +22,7 @@ const SerialDecoder = lazy(() => import("./components/SerialDecoder"));
 const FlipPlanner = lazy(() => import("./components/FlipPlanner"));
 const MonthlyReport = lazy(() => import("./components/MonthlyReport"));
 const BidLog = lazy(() => import("./components/BidLog"));
+const OtherSites = lazy(() => import("./components/OtherSites"));
 const JobLots = lazy(() => import("./components/JobLots"));
 const Watchlist = lazy(() => import("./components/Watchlist"));
 const PriceIndex = lazy(() => import("./components/PriceIndex"));
@@ -36,6 +37,7 @@ import { Hero, Intro, LoadingGrid, Notice } from "./components/Placeholders";
 import { useNow, useStoredState } from "./client/hooks";
 import { BidsContext } from "./client/bids";
 import { updateLastBids } from "@/lib/bidLog";
+import { listingKey } from "@/lib/relist";
 import { analyseAll, isLive } from "./client/listings";
 import { useScanner } from "./client/useScanner";
 import { useUsage } from "./client/useUsage";
@@ -81,6 +83,9 @@ export default function Home() {
   const [modelValues, setModelValues] = useStoredState("wh-model-values", {}, { sync: true });
   const [includeJunk, setIncludeJunk] = useState(false);
   const [hideRisky, setHideRisky] = useStoredState("wh-hide-risky", true, { sync: true });
+  const [hideFakes, setHideFakes] = useStoredState("wh-hide-fakes", true, { sync: true });
+  // Listings you said aren't for you, by item and by seller and title
+  const [notForMe, setNotForMe] = useStoredState("wh-not-for-me", { ids: [], keys: [] }, { sync: true });
   // Only listings eBay authenticates itself
   const [guaranteedOnly, setGuaranteedOnly] = useStoredState("wh-guaranteed-only", false, { sync: true });
   // All watches, men's (and titles that don't say) or ladies' only
@@ -275,8 +280,8 @@ export default function Home() {
   const live = useMemo(() => analysed.filter((item) => isLive(item, now)), [analysed, now]);
 
   const filters = useMemo(
-    () => ({ sellerNotes, hideRisky, maxBudget: settings.maxBudget, grades, guaranteedOnly, gender, movement }),
-    [sellerNotes, hideRisky, settings.maxBudget, grades, guaranteedOnly, gender, movement]
+    () => ({ sellerNotes, hideRisky, hideFakes, notForMe, maxBudget: settings.maxBudget, grades, guaranteedOnly, gender, movement }),
+    [sellerNotes, hideRisky, hideFakes, notForMe, settings.maxBudget, grades, guaranteedOnly, gender, movement]
   );
   const { shown, hidden, hiddenItems } = useMemo(() => applyFilters(live, filters), [live, filters]);
 
@@ -297,6 +302,7 @@ export default function Home() {
     [setStoredHunts, setWanted]
   );
   const huntRunner = useHunts({
+    postcode: settings.postcode,
     onLimitHit: usage.markLimitHit,
     onRan: () => {
       usage.refreshUsage();
@@ -318,12 +324,28 @@ export default function Home() {
     const next = updateLastBids(bids, seen);
     if (next !== bids) setBids(next);
   }, [huntRunner.results, scanner.results, bids, setBids]);
+  // Hides a listing, and any relist of it, from every hunt; again to undo
+  const MAX_NOT_FOR_ME = 2000;
+  const toggleNotForMe = useCallback(
+    (item) =>
+      setNotForMe((current) => {
+        const ids = current?.ids ?? [];
+        const keys = current?.keys ?? [];
+        const key = listingKey(item);
+        if (isNotForMe(current, item)) {
+          return { ids: ids.filter((id) => id !== item.itemId), keys: keys.filter((entry) => entry !== key) };
+        }
+        return { ids: [...ids, item.itemId].slice(-MAX_NOT_FOR_ME), keys: key ? [...keys, key].slice(-MAX_NOT_FOR_ME) : keys };
+      }),
+    [setNotForMe]
+  );
   const FILTER_SETTERS = {
     gender: [setGender, "all"],
     movement: [setMovement, "all"],
     grades: [setGrades, ALL_GRADES],
     guaranteedOnly: [setGuaranteedOnly, false],
     hideRisky: [setHideRisky, false],
+    hideFakes: [setHideFakes, false],
   };
   const onFilterChange = (key, value) => {
     if (key === "maxBudget") {
@@ -426,6 +448,8 @@ export default function Home() {
           isSaved={isSaved}
           onToggleSave={watch.toggleSave}
           onSetResale={setResale}
+          onNotForMe={toggleNotForMe}
+          isNotForMe={(item) => isNotForMe(notForMe, item)}
           onLogPurchase={onLogPurchase}
           deals={dealBook.deals}
           models={indexModels}
@@ -486,6 +510,7 @@ export default function Home() {
       {mode === "tools" && tool === "seiko" && <SerialDecoder />}
       {mode === "tools" && tool === "planner" && <FlipPlanner deals={dealBook.deals} settings={settings} onOpenSales={() => go("deals")} />}
       {mode === "tools" && tool === "report" && <MonthlyReport deals={dealBook.deals} settings={settings} />}
+      {mode === "tools" && tool === "elsewhere" && <OtherSites settings={settings} />}
       {mode === "tools" && tool === "bids" && (
         <BidLog settings={settings} onApplyPercent={(resalePercent) => setSettings({ ...settings, resalePercent })} />
       )}

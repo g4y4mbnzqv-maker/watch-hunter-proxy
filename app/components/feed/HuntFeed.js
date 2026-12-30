@@ -42,6 +42,8 @@ export default function HuntFeed({
   onToggleSave,
   onSetResale,
   onLogPurchase,
+  onNotForMe,
+  isNotForMe,
   deals,
   models,
   settings,
@@ -184,7 +186,7 @@ export default function HuntFeed({
             <button
               type="button"
               disabled={runner.running || paused || !activeHunts.length}
-              onClick={() => runner.run(hunts)}
+              onClick={() => runner.run(hunts, { deep: true })}
               className="rounded-xl bg-lime-300 px-5 py-2.5 text-sm font-semibold text-lime-950 shadow-lg shadow-lime-300/10 hover:bg-lime-200 disabled:opacity-50"
             >
               {runner.running ? "Running…" : hasRun ? "Run again" : "Run hunts"}
@@ -286,7 +288,7 @@ export default function HuntFeed({
       {hunts.length === 0 ? (
         <Empty title="No hunts yet" body="A hunt is a saved eBay search with a price range, such as Seiko automatic from £40 to £200." action="Add a hunt" onAction={() => setEditing(true)} />
       ) : !hasRun && !runner.running ? (
-        <Empty title="Run your hunts to fill the feed" body="Every hunt is searched on eBay UK, priced against similar listings and recent auction results, and ranked best first." action="Run hunts" onAction={() => runner.run(hunts)} disabled={paused} />
+        <Empty title="Run your hunts to fill the feed" body="Every hunt is searched on eBay UK, priced against similar listings and recent auction results, and ranked best first." action="Run hunts" onAction={() => runner.run(hunts, { deep: true })} disabled={paused} />
       ) : runner.running && !pool.length ? (
         <Skeleton />
       ) : !inHunt.length ? (
@@ -304,9 +306,9 @@ export default function HuntFeed({
         <SwipeDeck items={rankFeed(inHunt)} now={now} isSaved={isSaved} onToggleSave={onToggleSave} onSetResale={onSetResale} onShowCards={() => setLayout("cards")} />
       ) : (
         <>
-          <Section title="Deals" note="Clear your minimum profit" items={sections.deals} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
-          <Section title="Worth checking" note="Unsure estimates, or no price to compare" items={sections.check} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
-          <Section title="Thin or a loss" note="At today's price" collapsed items={sections.rest} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onOpen={(item) => setOpenId(item.itemId)} />
+          <Section title="Deals" note="Clear your minimum profit" items={sections.deals} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onNotForMe={onNotForMe} onOpen={(item) => setOpenId(item.itemId)} />
+          <Section title="Worth checking" note="Unsure estimates, or no price to compare" items={sections.check} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onNotForMe={onNotForMe} onOpen={(item) => setOpenId(item.itemId)} />
+          <Section title="Thin or a loss" note="At today's price" collapsed items={sections.rest} now={now} names={names} isSaved={isSaved} opened={openedSet} onToggleSave={onToggleSave} onNotForMe={onNotForMe} onOpen={(item) => setOpenId(item.itemId)} />
         </>
       )}
 
@@ -346,6 +348,22 @@ export default function HuntFeed({
               onLogPurchase={onLogPurchase}
               sellerCount={bySeller[open.seller?.username]}
             />
+            {onNotForMe && (
+              <button
+                type="button"
+                onClick={() => {
+                  const hiding = !isNotForMe(open);
+                  onNotForMe(open);
+                  if (hiding) {
+                    setOpenId(null);
+                    setBest(null);
+                  }
+                }}
+                className="mt-3 w-full rounded-xl py-2.5 text-sm font-medium text-zinc-300 ring-1 ring-white/15 hover:bg-white/5"
+              >
+                {isNotForMe(open) ? "Show it in my hunts again" : "Not for me: hide it from every hunt"}
+              </button>
+            )}
             <ModelHistory item={open} />
           </div>
         </Sheet>
@@ -377,6 +395,7 @@ function Section({ title, note, items, collapsed = false, ...card }) {
               opened={card.opened.has(item.itemId)}
               onToggleSave={card.onToggleSave}
               onOpen={card.onOpen}
+              onNotForMe={card.onNotForMe}
               huntNames={(item.hunts ?? []).map((id) => card.names[id]).filter(Boolean)}
             />
           ))}

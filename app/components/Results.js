@@ -93,6 +93,8 @@ export default function Results({
           label="Listings found"
           value={kept.length}
           note={hiddenNote([
+            hidden.likelyFake > 0 && `${hidden.likelyFake} likely ${hidden.likelyFake === 1 ? "fake" : "fakes"}`,
+            hidden.notForMe > 0 && `${hidden.notForMe} not for you`,
             hidden.avoided > 0 && `${hidden.avoided} from sellers you avoid`,
             hidden.risky > 0 && `${hidden.risky} from risky sellers`,
             hidden.overBudget > 0 && `${hidden.overBudget} over your ${formatGbp(maxBudget)} limit`,

@@ -65,7 +65,7 @@ function recall() {
 
 // Runs your hunts and keeps the listings found, each tagged with the hunts
 // that found it
-export function useHunts({ onLimitHit, onRan }) {
+export function useHunts({ onLimitHit, onRan, postcode = null }) {
   const [results, setResults] = useState([]);
   const [ranAt, setRanAt] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -80,7 +80,9 @@ export function useHunts({ onLimitHit, onRan }) {
     setCounts(saved.counts ?? {});
   }, []);
 
-  async function run(hunts) {
+  // deep reads up to 150 results a hunt; quick runs, such as Best deal
+  // watch every few minutes, read the first 50 to save eBay calls
+  async function run(hunts, { deep = false } = {}) {
     const active = hunts.filter((hunt) => !hunt.paused);
     if (!active.length) return;
     setProgress({ done: 0, total: active.length });
@@ -94,7 +96,7 @@ export function useHunts({ onLimitHit, onRan }) {
     await runPool(active, CONCURRENCY, async (hunt) => {
       try {
         if (limited) throw Object.assign(new Error("Not searched: eBay's daily limit"), { skipped: true });
-        const res = await fetch(`/api/scan?${huntParams(hunt)}`);
+        const res = await fetch(`/api/scan?${huntParams(hunt, { deep, postcode })}`);
         const data = await readJson(res);
         if (data.limitReached) onLimitHit?.();
         if (!res.ok || data.error) {

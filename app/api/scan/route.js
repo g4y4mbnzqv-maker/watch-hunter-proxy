@@ -2,6 +2,7 @@ import { searchListings, searchEurope, getComparables, EbayError } from "@/lib/e
 import { recordScanQuietly } from "@/lib/harvest";
 import { isGem } from "@/lib/gems";
 import { withAuctionResults } from "@/lib/priceIndex";
+import { cleanPostcode } from "@/lib/hunts";
 
 const LISTING_TYPES = ["AUCTION", "BUY_IT_NOW"];
 
@@ -56,7 +57,18 @@ export async function GET(req) {
       minPrice: Number(searchParams.get("min")) || undefined,
       maxPrice: Number(searchParams.get("max")) || undefined,
       condition: searchParams.get("condition") || undefined,
+      // Up to 150 results per type, plus newly listed auctions
+      pages: searchParams.get("deep") === "1" ? 3 : 1,
+      anyCategory: searchParams.get("scope") === "anywhere",
+      charity: searchParams.get("scope") === "charity",
+      pickup:
+        searchParams.get("scope") === "collection"
+          ? { postcode: searchParams.get("postcode"), miles: Number(searchParams.get("miles")) || 25 }
+          : null,
     };
+    if (range.pickup && !cleanPostcode(range.pickup.postcode)) {
+      return Response.json({ error: true, message: "Add your postcode in Settings to search for watches you can collect" }, { status: 400 });
+    }
     const { items: listings, stats } = europe
       ? await searchEurope(brand, { includeJunk, types })
       : await searchListings(brand, { includeJunk, types, ...range });
